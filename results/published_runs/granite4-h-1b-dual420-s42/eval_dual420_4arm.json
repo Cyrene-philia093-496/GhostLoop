@@ -1,0 +1,185 @@
+{
+  "total_sec": 247.9,
+  "results": [
+    {
+      "name": "G4H-Base",
+      "path": "models/ibm-granite--granite-4.0-h-1b",
+      "elapsed_sec": 88.4,
+      "n": 420,
+      "correct": 105,
+      "acc": 25.0,
+      "tag_pct": 80.2,
+      "caps": 2,
+      "avg_tok": 23.3,
+      "by_difficulty": {
+        "easy": {
+          "correct": 51,
+          "n": 100,
+          "acc": 51.0
+        },
+        "extreme": {
+          "correct": 15,
+          "n": 120,
+          "acc": 12.5
+        },
+        "hard": {
+          "correct": 39,
+          "n": 200,
+          "acc": 19.5
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 31,
+          "n": 150,
+          "acc": 20.67
+        },
+        "graph": {
+          "correct": 25,
+          "n": 150,
+          "acc": 16.67
+        },
+        "math": {
+          "correct": 49,
+          "n": 120,
+          "acc": 40.83
+        }
+      }
+    },
+    {
+      "name": "G4H-Pure40L",
+      "path": "runs/granite4-h-1b-dual420-s42/pure/standard_hf",
+      "elapsed_sec": 53.6,
+      "n": 420,
+      "correct": 321,
+      "acc": 76.43,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 57.9,
+      "by_difficulty": {
+        "easy": {
+          "correct": 96,
+          "n": 100,
+          "acc": 96.0
+        },
+        "extreme": {
+          "correct": 70,
+          "n": 120,
+          "acc": 58.33
+        },
+        "hard": {
+          "correct": 155,
+          "n": 200,
+          "acc": 77.5
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 98,
+          "n": 150,
+          "acc": 65.33
+        },
+        "graph": {
+          "correct": 115,
+          "n": 150,
+          "acc": 76.67
+        },
+        "math": {
+          "correct": 108,
+          "n": 120,
+          "acc": 90.0
+        }
+      }
+    },
+    {
+      "name": "G4H-Adapter40L",
+      "path": "runs/granite4-h-1b-dual420-s42/adapter/standard_hf",
+      "elapsed_sec": 52.6,
+      "n": 420,
+      "correct": 325,
+      "acc": 77.38,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 57.8,
+      "by_difficulty": {
+        "easy": {
+          "correct": 93,
+          "n": 100,
+          "acc": 93.0
+        },
+        "extreme": {
+          "correct": 71,
+          "n": 120,
+          "acc": 59.17
+        },
+        "hard": {
+          "correct": 161,
+          "n": 200,
+          "acc": 80.5
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 99,
+          "n": 150,
+          "acc": 66.0
+        },
+        "graph": {
+          "correct": 114,
+          "n": 150,
+          "acc": 76.0
+        },
+        "math": {
+          "correct": 112,
+          "n": 120,
+          "acc": 93.33
+        }
+      }
+    },
+    {
+      "name": "G4H-TailLoopV1",
+      "path": "runs/granite4-h-1b-dual420-s42/tailloop_v1/standard_hf",
+      "elapsed_sec": 53.2,
+      "n": 420,
+      "correct": 329,
+      "acc": 78.33,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 57.8,
+      "by_difficulty": {
+        "easy": {
+          "correct": 95,
+          "n": 100,
+          "acc": 95.0
+        },
+        "extreme": {
+          "correct": 75,
+          "n": 120,
+          "acc": 62.5
+        },
+        "hard": {
+          "correct": 159,
+          "n": 200,
+          "acc": 79.5
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 100,
+          "n": 150,
+          "acc": 66.67
+        },
+        "graph": {
+          "correct": 118,
+          "n": 150,
+          "acc": 78.67
+        },
+        "math": {
+          "correct": 111,
+          "n": 120,
+          "acc": 92.5
+        }
+      }
+    }
+  ]
+}

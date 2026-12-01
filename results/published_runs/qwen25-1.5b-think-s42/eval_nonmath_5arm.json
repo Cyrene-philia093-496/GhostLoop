@@ -1,0 +1,99 @@
+{
+  "results": [
+    {
+      "name": "Q25-Base",
+      "arc_c": {
+        "n": 1165,
+        "correct": 902,
+        "acc": 77.42
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2194,
+        "acc": 72.87
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 144,
+        "acc": 71.64
+      },
+      "macro_avg": 73.98
+    },
+    {
+      "name": "Q25-Pure28L",
+      "arc_c": {
+        "n": 1165,
+        "correct": 894,
+        "acc": 76.74
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2202,
+        "acc": 73.13
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 144,
+        "acc": 71.64
+      },
+      "macro_avg": 73.84
+    },
+    {
+      "name": "Q25-Adapter28L",
+      "arc_c": {
+        "n": 1165,
+        "correct": 897,
+        "acc": 77.0
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2191,
+        "acc": 72.77
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 148,
+        "acc": 73.63
+      },
+      "macro_avg": 74.47
+    },
+    {
+      "name": "Q25-TailLoopV1",
+      "arc_c": {
+        "n": 1165,
+        "correct": 892,
+        "acc": 76.57
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2213,
+        "acc": 73.5
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 146,
+        "acc": 72.64
+      },
+      "macro_avg": 74.24
+    },
+    {
+      "name": "Q25-MidLoopL12_19",
+      "arc_c": {
+        "n": 1165,
+        "correct": 893,
+        "acc": 76.65
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2208,
+        "acc": 73.33
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 145,
+        "acc": 72.14
+      },
+      "macro_avg": 74.04
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "name": "G4H-Base",
+      "arc_c": {
+        "n": 1165,
+        "correct": 885,
+        "acc": 75.97
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2002,
+        "acc": 66.49
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 86,
+        "acc": 42.79
+      },
+      "macro_avg": 61.75
+    },
+    {
+      "name": "G4H-Pure40L",
+      "arc_c": {
+        "n": 1165,
+        "correct": 867,
+        "acc": 74.42
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 1986,
+        "acc": 65.96
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 83,
+        "acc": 41.29
+      },
+      "macro_avg": 60.56
+    },
+    {
+      "name": "G4H-Adapter40L",
+      "arc_c": {
+        "n": 1165,
+        "correct": 871,
+        "acc": 74.76
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 1985,
+        "acc": 65.92
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 77,
+        "acc": 38.31
+      },
+      "macro_avg": 59.66
+    },
+    {
+      "name": "G4H-TailLoopV1",
+      "arc_c": {
+        "n": 1165,
+        "correct": 860,
+        "acc": 73.82
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 1986,
+        "acc": 65.96
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 80,
+        "acc": 39.8
+      },
+      "macro_avg": 59.86
+    }
+  ]
+}

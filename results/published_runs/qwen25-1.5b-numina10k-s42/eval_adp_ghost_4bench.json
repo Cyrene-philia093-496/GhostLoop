@@ -1,0 +1,81 @@
+{
+  "total_sec": 1262.8,
+  "results": [
+    {
+      "name": "Adapter-Numina10K",
+      "path": "runs/qwen25-1.5b-numina10k-s42/adapter/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 918,
+        "acc": 69.6,
+        "tag_pct": 98.0,
+        "caps": 27,
+        "avg_tok": 170.6
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 838,
+        "acc": 83.8,
+        "tag_pct": 99.6,
+        "caps": 4,
+        "avg_tok": 93.2
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 127,
+        "acc": 50.8,
+        "tag_pct": 98.8,
+        "caps": 3,
+        "avg_tok": 134.3
+      },
+      "math500": {
+        "n": 500,
+        "correct": 224,
+        "acc": 44.8,
+        "tag_pct": 85.4,
+        "caps": 73,
+        "avg_tok": 281.5
+      },
+      "elapsed_sec": 628.1,
+      "macro_avg": 62.25
+    },
+    {
+      "name": "GhostLoop-Numina10K",
+      "path": "runs/qwen25-1.5b-numina10k-s42/ghostloop/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 925,
+        "acc": 70.13,
+        "tag_pct": 98.0,
+        "caps": 26,
+        "avg_tok": 168.9
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 840,
+        "acc": 84.0,
+        "tag_pct": 99.6,
+        "caps": 4,
+        "avg_tok": 93.5
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 123,
+        "acc": 49.2,
+        "tag_pct": 98.8,
+        "caps": 3,
+        "avg_tok": 137.0
+      },
+      "math500": {
+        "n": 500,
+        "correct": 223,
+        "acc": 44.6,
+        "tag_pct": 82.2,
+        "caps": 89,
+        "avg_tok": 287.0
+      },
+      "elapsed_sec": 634.5,
+      "macro_avg": 61.98
+    }
+  ]
+}

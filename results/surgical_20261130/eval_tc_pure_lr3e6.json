@@ -1,0 +1,36 @@
+{
+  "total_sec": 53.6,
+  "results": [
+    {
+      "name": "pure_lr3e6",
+      "path": "runs/qwen25-1.5b-instruct-toolcall-rpc-s42/pure_lr3e6/standard_hf",
+      "ring0_call": {
+        "n": 600,
+        "valid_rpc_pct": 99.67,
+        "fn_acc": 99.67,
+        "arg_key_acc": 97.83,
+        "exact_call_acc": 88.17,
+        "multi_n": 173,
+        "multi_fn_acc": 100.0,
+        "multi_exact_acc": 90.75
+      },
+      "ring1_irrel_tool": {
+        "n": 400,
+        "false_rpc_pct": 100.0,
+        "clean_nl_pct": 0.0
+      },
+      "ring2_notool_chat": {
+        "n": 400,
+        "false_rpc_pct": 57.0,
+        "clean_nl_pct": 43.0
+      },
+      "ring25_zh_chat": {
+        "n": 250,
+        "false_rpc_pct": 0.0,
+        "clean_nl_pct": 100.0,
+        "zh_acc": 45.2
+      },
+      "elapsed_sec": 51.7
+    }
+  ]
+}

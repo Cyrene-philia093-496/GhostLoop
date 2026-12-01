@@ -1,0 +1,230 @@
+{
+  "total_sec": 113.1,
+  "results": [
+    {
+      "name": "Q25I-Base",
+      "path": "models/Qwen--Qwen2.5-1.5B-Instruct",
+      "elapsed_sec": 42.3,
+      "n": 420,
+      "correct": 118,
+      "acc": 28.1,
+      "tag_pct": 64.8,
+      "caps": 142,
+      "avg_tok": 143.5,
+      "by_difficulty": {
+        "easy": {
+          "correct": 54,
+          "n": 100,
+          "acc": 54.0
+        },
+        "extreme": {
+          "correct": 10,
+          "n": 120,
+          "acc": 8.33
+        },
+        "hard": {
+          "correct": 54,
+          "n": 200,
+          "acc": 27.0
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 31,
+          "n": 150,
+          "acc": 20.67
+        },
+        "graph": {
+          "correct": 20,
+          "n": 150,
+          "acc": 13.33
+        },
+        "math": {
+          "correct": 67,
+          "n": 120,
+          "acc": 55.83
+        }
+      }
+    },
+    {
+      "name": "Q25I-Pure28L",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s42/pure/standard_hf",
+      "elapsed_sec": 24.4,
+      "n": 420,
+      "correct": 329,
+      "acc": 78.33,
+      "tag_pct": 99.8,
+      "caps": 1,
+      "avg_tok": 46.8,
+      "by_difficulty": {
+        "easy": {
+          "correct": 99,
+          "n": 100,
+          "acc": 99.0
+        },
+        "extreme": {
+          "correct": 79,
+          "n": 120,
+          "acc": 65.83
+        },
+        "hard": {
+          "correct": 151,
+          "n": 200,
+          "acc": 75.5
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 102,
+          "n": 150,
+          "acc": 68.0
+        },
+        "graph": {
+          "correct": 115,
+          "n": 150,
+          "acc": 76.67
+        },
+        "math": {
+          "correct": 112,
+          "n": 120,
+          "acc": 93.33
+        }
+      }
+    },
+    {
+      "name": "Q25I-Adapter28L",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s42/adapter/standard_hf",
+      "elapsed_sec": 15.4,
+      "n": 420,
+      "correct": 331,
+      "acc": 78.81,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 46.2,
+      "by_difficulty": {
+        "easy": {
+          "correct": 100,
+          "n": 100,
+          "acc": 100.0
+        },
+        "extreme": {
+          "correct": 80,
+          "n": 120,
+          "acc": 66.67
+        },
+        "hard": {
+          "correct": 151,
+          "n": 200,
+          "acc": 75.5
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 99,
+          "n": 150,
+          "acc": 66.0
+        },
+        "graph": {
+          "correct": 119,
+          "n": 150,
+          "acc": 79.33
+        },
+        "math": {
+          "correct": 113,
+          "n": 120,
+          "acc": 94.17
+        }
+      }
+    },
+    {
+      "name": "Q25I-TailLoopV1",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s42/tailloop_v1/standard_hf",
+      "elapsed_sec": 15.4,
+      "n": 420,
+      "correct": 326,
+      "acc": 77.62,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 46.4,
+      "by_difficulty": {
+        "easy": {
+          "correct": 100,
+          "n": 100,
+          "acc": 100.0
+        },
+        "extreme": {
+          "correct": 80,
+          "n": 120,
+          "acc": 66.67
+        },
+        "hard": {
+          "correct": 146,
+          "n": 200,
+          "acc": 73.0
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 100,
+          "n": 150,
+          "acc": 66.67
+        },
+        "graph": {
+          "correct": 114,
+          "n": 150,
+          "acc": 76.0
+        },
+        "math": {
+          "correct": 112,
+          "n": 120,
+          "acc": 93.33
+        }
+      }
+    },
+    {
+      "name": "Q25I-MidLoopL12_19",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s42/midloop_l12_19/standard_hf",
+      "elapsed_sec": 15.5,
+      "n": 420,
+      "correct": 332,
+      "acc": 79.05,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 46.3,
+      "by_difficulty": {
+        "easy": {
+          "correct": 98,
+          "n": 100,
+          "acc": 98.0
+        },
+        "extreme": {
+          "correct": 79,
+          "n": 120,
+          "acc": 65.83
+        },
+        "hard": {
+          "correct": 155,
+          "n": 200,
+          "acc": 77.5
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 107,
+          "n": 150,
+          "acc": 71.33
+        },
+        "graph": {
+          "correct": 111,
+          "n": 150,
+          "acc": 74.0
+        },
+        "math": {
+          "correct": 114,
+          "n": 120,
+          "acc": 95.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "total_sec": 98.9,
+  "results": [
+    {
+      "name": "Q25-Base",
+      "path": "models/Qwen--Qwen2.5-1.5B",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 818,
+        "acc": 62.02,
+        "tag_pct": 93.8,
+        "caps": 4,
+        "avg_tok": 116.8
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 680,
+        "acc": 68.0,
+        "tag_pct": 97.9,
+        "caps": 0,
+        "avg_tok": 57.6
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 129,
+        "acc": 51.6,
+        "tag_pct": 100.0,
+        "caps": 0,
+        "avg_tok": 94.3
+      },
+      "math500": {
+        "n": 500,
+        "correct": 189,
+        "acc": 37.8,
+        "tag_pct": 65.8,
+        "caps": 45,
+        "avg_tok": 239.8
+      },
+      "elapsed_sec": 97.0,
+      "en_avg": 55.94,
+      "macro_avg": 54.86
+    }
+  ]
+}

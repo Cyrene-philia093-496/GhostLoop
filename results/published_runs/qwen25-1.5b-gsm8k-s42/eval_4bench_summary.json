@@ -1,0 +1,157 @@
+{
+  "total_sec": 2256.6,
+  "results": [
+    {
+      "name": "Official-Base",
+      "path": "models/Qwen--Qwen2.5-1.5B",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 832,
+        "acc": 63.08,
+        "tag_pct": 94.4,
+        "caps": 13,
+        "avg_tok": 117.0
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 679,
+        "acc": 67.9,
+        "tag_pct": 98.4,
+        "caps": 0,
+        "avg_tok": 57.6
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 128,
+        "acc": 51.2,
+        "tag_pct": 100.0,
+        "caps": 0,
+        "avg_tok": 384.0
+      },
+      "math500": {
+        "n": 500,
+        "correct": 179,
+        "acc": 35.8,
+        "tag_pct": 65.4,
+        "caps": 67,
+        "avg_tok": 217.9
+      },
+      "elapsed_sec": 598.0,
+      "macro_avg": 54.5
+    },
+    {
+      "name": "Pure-SFT",
+      "path": "runs/qwen25-1.5b-gsm8k-s42/pure/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 788,
+        "acc": 59.74,
+        "tag_pct": 99.7,
+        "caps": 4,
+        "avg_tok": 94.7
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 668,
+        "acc": 66.8,
+        "tag_pct": 99.9,
+        "caps": 1,
+        "avg_tok": 47.0
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 122,
+        "acc": 48.8,
+        "tag_pct": 98.8,
+        "caps": 3,
+        "avg_tok": 115.5
+      },
+      "math500": {
+        "n": 500,
+        "correct": 154,
+        "acc": 30.8,
+        "tag_pct": 78.8,
+        "caps": 68,
+        "avg_tok": 211.2
+      },
+      "elapsed_sec": 550.5,
+      "macro_avg": 51.53
+    },
+    {
+      "name": "Adapter-Frz80",
+      "path": "runs/qwen25-1.5b-gsm8k-s42/adapter/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 808,
+        "acc": 61.26,
+        "tag_pct": 99.3,
+        "caps": 8,
+        "avg_tok": 95.8
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 679,
+        "acc": 67.9,
+        "tag_pct": 100.0,
+        "caps": 0,
+        "avg_tok": 47.2
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 120,
+        "acc": 48.0,
+        "tag_pct": 98.8,
+        "caps": 3,
+        "avg_tok": 114.5
+      },
+      "math500": {
+        "n": 500,
+        "correct": 165,
+        "acc": 33.0,
+        "tag_pct": 68.4,
+        "caps": 62,
+        "avg_tok": 211.8
+      },
+      "elapsed_sec": 562.5,
+      "macro_avg": 52.54
+    },
+    {
+      "name": "GhostLoop",
+      "path": "runs/qwen25-1.5b-gsm8k-s42/ghostloop/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 779,
+        "acc": 59.06,
+        "tag_pct": 99.8,
+        "caps": 3,
+        "avg_tok": 96.1
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 688,
+        "acc": 68.8,
+        "tag_pct": 99.9,
+        "caps": 1,
+        "avg_tok": 48.3
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 124,
+        "acc": 49.6,
+        "tag_pct": 98.0,
+        "caps": 5,
+        "avg_tok": 113.6
+      },
+      "math500": {
+        "n": 500,
+        "correct": 159,
+        "acc": 31.8,
+        "tag_pct": 72.6,
+        "caps": 67,
+        "avg_tok": 216.3
+      },
+      "elapsed_sec": 545.5,
+      "macro_avg": 52.31
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "name": "Q3-Base",
+      "arc_c": {
+        "n": 1165,
+        "correct": 857,
+        "acc": 73.56
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2010,
+        "acc": 66.76
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 128,
+        "acc": 63.68
+      },
+      "macro_avg": 68.0
+    },
+    {
+      "name": "Q3-Pure28L",
+      "arc_c": {
+        "n": 1165,
+        "correct": 868,
+        "acc": 74.51
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2047,
+        "acc": 67.98
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 129,
+        "acc": 64.18
+      },
+      "macro_avg": 68.89
+    },
+    {
+      "name": "Q3-Adapter28L",
+      "arc_c": {
+        "n": 1165,
+        "correct": 873,
+        "acc": 74.94
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2030,
+        "acc": 67.42
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 128,
+        "acc": 63.68
+      },
+      "macro_avg": 68.68
+    },
+    {
+      "name": "Q3-TailLoopV1",
+      "arc_c": {
+        "n": 1165,
+        "correct": 872,
+        "acc": 74.85
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2036,
+        "acc": 67.62
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 126,
+        "acc": 62.69
+      },
+      "macro_avg": 68.39
+    }
+  ]
+}

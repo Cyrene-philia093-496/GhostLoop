@@ -1,0 +1,43 @@
+{
+  "total_sec": 635.0,
+  "results": [
+    {
+      "name": "Pure-Numina10K",
+      "path": "runs/qwen25-1.5b-numina10k-s42/pure/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 917,
+        "acc": 69.52,
+        "tag_pct": 97.7,
+        "caps": 30,
+        "avg_tok": 178.5
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 836,
+        "acc": 83.6,
+        "tag_pct": 99.5,
+        "caps": 5,
+        "avg_tok": 99.4
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 131,
+        "acc": 52.4,
+        "tag_pct": 98.4,
+        "caps": 4,
+        "avg_tok": 133.5
+      },
+      "math500": {
+        "n": 500,
+        "correct": 225,
+        "acc": 45.0,
+        "tag_pct": 82.4,
+        "caps": 88,
+        "avg_tok": 302.4
+      },
+      "elapsed_sec": 634.9,
+      "macro_avg": 62.63
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="GhostLoop L3 Surgical Pareto Frontier and L4 Continual Multi-Skill Retention">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; rx: 10; }
+      .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .axis-lbl { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .tick { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3,3; }
+      .axis { stroke: #94a3b8; stroke-width: 1.2; }
+      .pt-lbl { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .val-lbl { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e293b; }
+      .legend { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .note { font: 400 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="400" rx="12" />
+
+  <!-- PANEL A: L3 Surgical Tool-Calling Pareto Frontier (Ring-2 Chat Spillover vs Ring-0 Multi-Tool Exact) -->
+  <rect class="panel" x="16" y="16" width="460" height="368" />
+  <text class="title" x="34" y="42">A. L3 Surgical Tool-Calling (Qwen2.5-1.5B-Instruct)</text>
+  <text class="subtitle" x="34" y="59">Ring-0 Multi-Tool Exact (%) vs. Ring-2 English Chat Spillover (%) — Upper-left = Better</text>
+
+  <!-- Plot area A: x in [72, 452] (0..100% FP), y in [88, 316] (88.5..92.5% Multi-Tool) -->
+  <!-- Horizontal grid: 89, 90, 91, 92 -->
+  <line class="grid" x1="72" y1="287.5" x2="452" y2="287.5" />
+  <line class="grid" x1="72" y1="230.5" x2="452" y2="230.5" />
+  <line class="grid" x1="72" y1="173.5" x2="452" y2="173.5" />
+  <line class="grid" x1="72" y1="116.5" x2="452" y2="116.5" />
+  <!-- Vertical grid: 0, 20, 40, 60, 80, 100 -->
+  <line class="grid" x1="148" y1="88" x2="148" y2="316" />
+  <line class="grid" x1="224" y1="88" x2="224" y2="316" />
+  <line class="grid" x1="300" y1="88" x2="300" y2="316" />
+  <line class="grid" x1="376" y1="88" x2="376" y2="316" />
+  <line class="grid" x1="452" y1="88" x2="452" y2="316" />
+
+  <!-- Axes -->
+  <line class="axis" x1="72" y1="88" x2="72" y2="316" />
+  <line class="axis" x1="72" y1="316" x2="452" y2="316" />
+
+  <!-- Y ticks -->
+  <text class="tick" x="64" y="291" text-anchor="end">89%</text>
+  <text class="tick" x="64" y="234" text-anchor="end">90%</text>
+  <text class="tick" x="64" y="177" text-anchor="end">91%</text>
+  <text class="tick" x="64" y="120" text-anchor="end">92%</text>
+  <!-- X ticks -->
+  <text class="tick" x="72" y="331" text-anchor="middle">0%</text>
+  <text class="tick" x="148" y="331" text-anchor="middle">20%</text>
+  <text class="tick" x="224" y="331" text-anchor="middle">40%</text>
+  <text class="tick" x="300" y="331" text-anchor="middle">60%</text>
+  <text class="tick" x="376" y="331" text-anchor="middle">80%</text>
+  <text class="tick" x="452" y="331" text-anchor="middle">100%</text>
+
+  <text class="axis-lbl" x="262" y="350" text-anchor="middle">Ring-2 English Chat False RPC Spillover % (Lower is Better)</text>
+  <text class="axis-lbl" x="30" y="202" text-anchor="middle" transform="rotate(-90 30 202)">Ring-0 Multi-Tool Exact %</text>
+
+  <!-- Ideal region highlight -->
+  <rect x="73" y="89" width="60" height="142" fill="#10b981" fill-opacity="0.08" />
+  <text class="note" x="78" y="103" fill="#047857">Better Pareto</text>
+
+  <!-- Pure SFT curve: (4.0, 89.0) -> (57.0, 90.8) -> (87.5, 90.8) -->
+  <!-- x = 72 + 3.8 * fp; y = 316 - 57 * (multi - 88.5) -->
+  <polyline fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4" points="87.2,287.5 288.6,184.9 404.5,184.9" />
+  <!-- GhostLoop curve: (0.5, 90.2) -> (53.2, 91.9) -> (77.8, 90.8) -->
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="73.9,219.1 274.2,122.2 367.6,184.9" />
+
+  <!-- Points: Pure -->
+  <circle cx="87.2" cy="287.5" r="5" fill="#64748b" />
+  <text class="note" x="95" y="291">Pure 1.5e-6 (4.0%, 89.0%)</text>
+  <circle cx="288.6" cy="184.9" r="5" fill="#64748b" />
+  <text class="note" x="255" y="203">Pure 3e-6</text>
+  <circle cx="404.5" cy="184.9" r="5" fill="#64748b" />
+  <text class="note" x="394" y="202">Pure 5e-6</text>
+
+  <!-- Adapter 5e-6: (86.0, 91.3) -->
+  <rect x="394.8" y="152.4" width="8" height="8" fill="#f59e0b" />
+  <text class="note" x="342" y="150">Adapter 5e-6</text>
+
+  <!-- LoRA r=16: (92.8, 90.2) -->
+  <polygon points="424.6,212.1 430.6,224.1 418.6,224.1" fill="#ef4444" />
+  <text class="pt-lbl" x="372" y="240" fill="#dc2626">LoRA (92.8% FP!)</text>
+
+  <!-- Points: GhostLoop -->
+  <circle cx="73.9" cy="219.1" r="6.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />
+  <text class="pt-lbl" x="85" y="216" fill="#1d4ed8">GhostLoop 1.5e-6</text>
+  <text class="note" x="85" y="229" fill="#1d4ed8">0.5% FP (8x less) · 90.2%</text>
+
+  <circle cx="274.2" cy="122.2" r="6.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />
+  <text class="pt-lbl" x="284" y="121" fill="#1d4ed8">GhostLoop 3e-6 (91.9%)</text>
+
+  <circle cx="367.6" cy="184.9" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />
+  <text class="pt-lbl" x="308" y="176" fill="#1d4ed8">GL 5e-6</text>
+
+  <!-- Legend A -->
+  <circle cx="84" cy="371" r="4.5" fill="#2563eb" />
+  <text class="legend" x="93" y="375">GhostLoop</text>
+  <circle cx="166" cy="371" r="4" fill="#64748b" />
+  <text class="legend" x="175" y="375">Pure SFT</text>
+  <rect x="236" y="367" width="8" height="8" fill="#f59e0b" />
+  <text class="legend" x="249" y="375">Adapter</text>
+  <polygon points="310,366 315,375 305,375" fill="#ef4444" />
+  <text class="legend" x="320" y="375">LoRA (r=16)</text>
+
+  <!-- PANEL B: L4 Zero-Replay Continual SFT (Skill A -> Skill B at lr=5e-6 + LoRA) -->
+  <rect class="panel" x="492" y="16" width="452" height="368" />
+  <text class="title" x="510" y="42">B. L4 Zero-Replay Continual SFT (A: JSON → B: RPC2)</text>
+  <text class="subtitle" x="510" y="59">High-LR (5e-6) &amp; LoRA: Skill-A Survival (GSM8K) vs. General Native Math (%)</text>
+
+  <!-- Horizontal grouped bars; x in [628, 920] maps 0..65% (4.49 px per %) -->
+  <line class="grid" x1="717.8" y1="86" x2="717.8" y2="316" />
+  <line class="grid" x1="807.6" y1="86" x2="807.6" y2="316" />
+  <line class="grid" x1="897.4" y1="86" x2="897.4" y2="316" />
+  <line class="axis" x1="628" y1="86" x2="628" y2="316" />
+  <line class="axis" x1="628" y1="316" x2="925" y2="316" />
+
+  <text class="tick" x="628" y="331" text-anchor="middle">0%</text>
+  <text class="tick" x="717.8" y="331" text-anchor="middle">20%</text>
+  <text class="tick" x="807.6" y="331" text-anchor="middle">40%</text>
+  <text class="tick" x="897.4" y="331" text-anchor="middle">60%</text>
+  <text class="axis-lbl" x="776" y="350" text-anchor="middle">Accuracy % (Higher is Better)</text>
+
+  <!-- Row 1: GhostLoop(A)->GhostLoop(B) (54.59%, 51.42%) -->
+  <text class="pt-lbl" x="621" y="109" text-anchor="end" fill="#1d4ed8">GL(A) → GL(B)</text>
+  <text class="note" x="621" y="122" text-anchor="end">(2-stage, 5e-6)</text>
+  <rect x="628" y="94" width="245.1" height="14" rx="3" fill="#2563eb" />
+  <text class="val-lbl" x="877" y="105">54.6%</text>
+  <rect x="628" y="111" width="230.9" height="14" rx="3" fill="#0ea5e9" />
+  <text class="val-lbl" x="863" y="122" fill="#0369a1">51.4% (#1)</text>
+
+  <!-- Row 2: A -> GhostLoop 5e-6 (54.36%, 50.66%) -->
+  <text class="pt-lbl" x="621" y="155" text-anchor="end">A → GhostLoop</text>
+  <text class="note" x="621" y="168" text-anchor="end">(shared A, 5e-6)</text>
+  <rect x="628" y="140" width="244.1" height="14" rx="3" fill="#3b82f6" />
+  <text class="val-lbl" x="876" y="151">54.4%</text>
+  <rect x="628" y="157" width="227.5" height="14" rx="3" fill="#38bdf8" />
+  <text class="val-lbl" x="860" y="168">50.7%</text>
+
+  <!-- Row 3: A -> Adapter 5e-6 (55.04%, 46.60%) -->
+  <text class="pt-lbl" x="621" y="201" text-anchor="end">A → Adapter</text>
+  <text class="note" x="621" y="214" text-anchor="end">(shared A, 5e-6)</text>
+  <rect x="628" y="186" width="247.1" height="14" rx="3" fill="#f59e0b" />
+  <text class="val-lbl" x="879" y="197">55.0%</text>
+  <rect x="628" y="203" width="209.2" height="14" rx="3" fill="#fcd34d" />
+  <text class="val-lbl" x="841" y="214">46.6%</text>
+
+  <!-- Row 4: A -> Pure 5e-6 (48.98%, 46.64%) -->
+  <text class="pt-lbl" x="621" y="247" text-anchor="end">A → Pure SFT</text>
+  <text class="note" x="621" y="260" text-anchor="end">(shared A, 5e-6)</text>
+  <rect x="628" y="232" width="219.9" height="14" rx="3" fill="#64748b" />
+  <text class="val-lbl" x="852" y="243">49.0%</text>
+  <rect x="628" y="249" width="209.4" height="14" rx="3" fill="#94a3b8" />
+  <text class="val-lbl" x="841" y="260">46.6%</text>
+
+  <!-- Row 5: A -> LoRA r=16 (24.03%, 38.64%) -->
+  <text class="pt-lbl" x="621" y="293" text-anchor="end" fill="#dc2626">A → LoRA (r=16)</text>
+  <text class="note" x="621" y="306" text-anchor="end">(shared A, 1e-4)</text>
+  <rect x="628" y="278" width="107.9" height="14" rx="3" fill="#ef4444" />
+  <text class="val-lbl" x="740" y="289" fill="#dc2626">24.0% (collapse)</text>
+  <rect x="628" y="295" width="173.5" height="14" rx="3" fill="#fca5a5" />
+  <text class="val-lbl" x="806" y="306" fill="#dc2626">38.6%</text>
+
+  <!-- Legend B -->
+  <rect x="526" y="366" width="11" height="9" rx="2" fill="#2563eb" />
+  <text class="legend" x="542" y="375">Top bar: Skill-A Survival (GSM8K JSON Acc)</text>
+  <rect x="760" y="366" width="11" height="9" rx="2" fill="#0ea5e9" />
+  <text class="legend" x="776" y="375">Bottom bar: Native Math (3,069q)</text>
+</svg>

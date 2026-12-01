@@ -1,0 +1,675 @@
+{
+  "total_sec": 847.9,
+  "results": [
+    {
+      "name": "Q25-Official-Base",
+      "path": "models/Qwen--Qwen2.5-1.5B",
+      "elapsed_sec": 184.8,
+      "priv_v2": {
+        "total": 41,
+        "track_a": 38,
+        "track_b": 3,
+        "g12": 14,
+        "g34": 13,
+        "g56": 11,
+        "caps": 3,
+        "avg_tok": 97.2
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "strict_correct": 119,
+        "strict_acc": 47.6,
+        "flex_correct": 119,
+        "flex_acc": 47.6,
+        "has_answer_tag": 247,
+        "length_cap": 3,
+        "avg_new_tokens": 99.5
+      },
+      "cmath_test": {
+        "n": 1098,
+        "strict_correct": 777,
+        "strict_acc": 70.77,
+        "flex_correct": 777,
+        "flex_acc": 70.77,
+        "has_answer_tag": 1095,
+        "length_cap": 3,
+        "avg_new_tokens": 49.8,
+        "by_grade": {
+          "G1": {
+            "n": 164,
+            "strict_correct": 153,
+            "strict_acc": 93.29,
+            "flex_correct": 153,
+            "flex_acc": 93.29
+          },
+          "G2": {
+            "n": 253,
+            "strict_correct": 227,
+            "strict_acc": 89.72,
+            "flex_correct": 227,
+            "flex_acc": 89.72
+          },
+          "G3": {
+            "n": 237,
+            "strict_correct": 179,
+            "strict_acc": 75.53,
+            "flex_correct": 179,
+            "flex_acc": 75.53
+          },
+          "G4": {
+            "n": 120,
+            "strict_correct": 79,
+            "strict_acc": 65.83,
+            "flex_correct": 79,
+            "flex_acc": 65.83
+          },
+          "G5": {
+            "n": 126,
+            "strict_correct": 60,
+            "strict_acc": 47.62,
+            "flex_correct": 60,
+            "flex_acc": 47.62
+          },
+          "G6": {
+            "n": 198,
+            "strict_correct": 79,
+            "strict_acc": 39.9,
+            "flex_correct": 79,
+            "flex_acc": 39.9
+          }
+        },
+        "by_reasoning_step": {
+          "step_1": {
+            "n": 391,
+            "strict_correct": 364,
+            "strict_acc": 93.09,
+            "flex_correct": 364,
+            "flex_acc": 93.09
+          },
+          "step_2": {
+            "n": 441,
+            "strict_correct": 311,
+            "strict_acc": 70.52,
+            "flex_correct": 311,
+            "flex_acc": 70.52
+          },
+          "step_3": {
+            "n": 123,
+            "strict_correct": 59,
+            "strict_acc": 47.97,
+            "flex_correct": 59,
+            "flex_acc": 47.97
+          },
+          "step_4": {
+            "n": 42,
+            "strict_correct": 20,
+            "strict_acc": 47.62,
+            "flex_correct": 20,
+            "flex_acc": 47.62
+          },
+          "step_5": {
+            "n": 101,
+            "strict_correct": 23,
+            "strict_acc": 22.77,
+            "flex_correct": 23,
+            "flex_acc": 22.77
+          }
+        }
+      },
+      "nonmath": {
+        "arc_c": {
+          "n": 1165,
+          "correct": 902,
+          "acc": 77.42
+        },
+        "mmlu_nonmath": {
+          "n": 3011,
+          "correct": 2194,
+          "acc": 72.87
+        },
+        "ceval_nonmath": {
+          "n": 201,
+          "correct": 144,
+          "acc": 71.64
+        },
+        "macro_avg": 73.98
+      }
+    },
+    {
+      "name": "Q25-Pure28L-s2026",
+      "path": "runs/qwen25-1.5b-r2sftv2-s2026/pure/standard_hf",
+      "elapsed_sec": 147.9,
+      "priv_v2": {
+        "total": 38,
+        "track_a": 34,
+        "track_b": 4,
+        "g12": 11,
+        "g34": 15,
+        "g56": 8,
+        "caps": 1,
+        "avg_tok": 82.8
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "strict_correct": 123,
+        "strict_acc": 49.2,
+        "flex_correct": 123,
+        "flex_acc": 49.2,
+        "has_answer_tag": 249,
+        "length_cap": 1,
+        "avg_new_tokens": 84.3
+      },
+      "cmath_test": {
+        "n": 1098,
+        "strict_correct": 736,
+        "strict_acc": 67.03,
+        "flex_correct": 736,
+        "flex_acc": 67.03,
+        "has_answer_tag": 1098,
+        "length_cap": 0,
+        "avg_new_tokens": 40.3,
+        "by_grade": {
+          "G1": {
+            "n": 164,
+            "strict_correct": 150,
+            "strict_acc": 91.46,
+            "flex_correct": 150,
+            "flex_acc": 91.46
+          },
+          "G2": {
+            "n": 253,
+            "strict_correct": 212,
+            "strict_acc": 83.79,
+            "flex_correct": 212,
+            "flex_acc": 83.79
+          },
+          "G3": {
+            "n": 237,
+            "strict_correct": 171,
+            "strict_acc": 72.15,
+            "flex_correct": 171,
+            "flex_acc": 72.15
+          },
+          "G4": {
+            "n": 120,
+            "strict_correct": 72,
+            "strict_acc": 60.0,
+            "flex_correct": 72,
+            "flex_acc": 60.0
+          },
+          "G5": {
+            "n": 126,
+            "strict_correct": 59,
+            "strict_acc": 46.83,
+            "flex_correct": 59,
+            "flex_acc": 46.83
+          },
+          "G6": {
+            "n": 198,
+            "strict_correct": 72,
+            "strict_acc": 36.36,
+            "flex_correct": 72,
+            "flex_acc": 36.36
+          }
+        },
+        "by_reasoning_step": {
+          "step_1": {
+            "n": 391,
+            "strict_correct": 348,
+            "strict_acc": 89.0,
+            "flex_correct": 348,
+            "flex_acc": 89.0
+          },
+          "step_2": {
+            "n": 441,
+            "strict_correct": 300,
+            "strict_acc": 68.03,
+            "flex_correct": 300,
+            "flex_acc": 68.03
+          },
+          "step_3": {
+            "n": 123,
+            "strict_correct": 55,
+            "strict_acc": 44.72,
+            "flex_correct": 55,
+            "flex_acc": 44.72
+          },
+          "step_4": {
+            "n": 42,
+            "strict_correct": 13,
+            "strict_acc": 30.95,
+            "flex_correct": 13,
+            "flex_acc": 30.95
+          },
+          "step_5": {
+            "n": 101,
+            "strict_correct": 20,
+            "strict_acc": 19.8,
+            "flex_correct": 20,
+            "flex_acc": 19.8
+          }
+        }
+      },
+      "nonmath": {
+        "arc_c": {
+          "n": 1165,
+          "correct": 905,
+          "acc": 77.68
+        },
+        "mmlu_nonmath": {
+          "n": 3011,
+          "correct": 2199,
+          "acc": 73.03
+        },
+        "ceval_nonmath": {
+          "n": 201,
+          "correct": 149,
+          "acc": 74.13
+        },
+        "macro_avg": 74.95
+      }
+    },
+    {
+      "name": "Q25-Adapter28L-s2026",
+      "path": "runs/qwen25-1.5b-r2sftv2-s2026/adapter/standard_hf",
+      "elapsed_sec": 164.8,
+      "priv_v2": {
+        "total": 39,
+        "track_a": 36,
+        "track_b": 3,
+        "g12": 13,
+        "g34": 12,
+        "g56": 11,
+        "caps": 1,
+        "avg_tok": 91.6
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "strict_correct": 123,
+        "strict_acc": 49.2,
+        "flex_correct": 123,
+        "flex_acc": 49.2,
+        "has_answer_tag": 250,
+        "length_cap": 0,
+        "avg_new_tokens": 87.4
+      },
+      "cmath_test": {
+        "n": 1098,
+        "strict_correct": 752,
+        "strict_acc": 68.49,
+        "flex_correct": 752,
+        "flex_acc": 68.49,
+        "has_answer_tag": 1097,
+        "length_cap": 1,
+        "avg_new_tokens": 46.0,
+        "by_grade": {
+          "G1": {
+            "n": 164,
+            "strict_correct": 155,
+            "strict_acc": 94.51,
+            "flex_correct": 155,
+            "flex_acc": 94.51
+          },
+          "G2": {
+            "n": 253,
+            "strict_correct": 218,
+            "strict_acc": 86.17,
+            "flex_correct": 218,
+            "flex_acc": 86.17
+          },
+          "G3": {
+            "n": 237,
+            "strict_correct": 173,
+            "strict_acc": 73.0,
+            "flex_correct": 173,
+            "flex_acc": 73.0
+          },
+          "G4": {
+            "n": 120,
+            "strict_correct": 83,
+            "strict_acc": 69.17,
+            "flex_correct": 83,
+            "flex_acc": 69.17
+          },
+          "G5": {
+            "n": 126,
+            "strict_correct": 56,
+            "strict_acc": 44.44,
+            "flex_correct": 56,
+            "flex_acc": 44.44
+          },
+          "G6": {
+            "n": 198,
+            "strict_correct": 67,
+            "strict_acc": 33.84,
+            "flex_correct": 67,
+            "flex_acc": 33.84
+          }
+        },
+        "by_reasoning_step": {
+          "step_1": {
+            "n": 391,
+            "strict_correct": 347,
+            "strict_acc": 88.75,
+            "flex_correct": 347,
+            "flex_acc": 88.75
+          },
+          "step_2": {
+            "n": 441,
+            "strict_correct": 322,
+            "strict_acc": 73.02,
+            "flex_correct": 322,
+            "flex_acc": 73.02
+          },
+          "step_3": {
+            "n": 123,
+            "strict_correct": 52,
+            "strict_acc": 42.28,
+            "flex_correct": 52,
+            "flex_acc": 42.28
+          },
+          "step_4": {
+            "n": 42,
+            "strict_correct": 13,
+            "strict_acc": 30.95,
+            "flex_correct": 13,
+            "flex_acc": 30.95
+          },
+          "step_5": {
+            "n": 101,
+            "strict_correct": 18,
+            "strict_acc": 17.82,
+            "flex_correct": 18,
+            "flex_acc": 17.82
+          }
+        }
+      },
+      "nonmath": {
+        "arc_c": {
+          "n": 1165,
+          "correct": 903,
+          "acc": 77.51
+        },
+        "mmlu_nonmath": {
+          "n": 3011,
+          "correct": 2202,
+          "acc": 73.13
+        },
+        "ceval_nonmath": {
+          "n": 201,
+          "correct": 145,
+          "acc": 72.14
+        },
+        "macro_avg": 74.26
+      }
+    },
+    {
+      "name": "Q25-GhostV1-s2026",
+      "path": "runs/qwen25-1.5b-r2sftv2-s2026/ghostloop_v1/standard_hf",
+      "elapsed_sec": 158.2,
+      "priv_v2": {
+        "total": 41,
+        "track_a": 37,
+        "track_b": 4,
+        "g12": 12,
+        "g34": 13,
+        "g56": 12,
+        "caps": 1,
+        "avg_tok": 89.7
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "strict_correct": 118,
+        "strict_acc": 47.2,
+        "flex_correct": 118,
+        "flex_acc": 47.2,
+        "has_answer_tag": 250,
+        "length_cap": 0,
+        "avg_new_tokens": 86.6
+      },
+      "cmath_test": {
+        "n": 1098,
+        "strict_correct": 738,
+        "strict_acc": 67.21,
+        "flex_correct": 738,
+        "flex_acc": 67.21,
+        "has_answer_tag": 1097,
+        "length_cap": 1,
+        "avg_new_tokens": 46.1,
+        "by_grade": {
+          "G1": {
+            "n": 164,
+            "strict_correct": 153,
+            "strict_acc": 93.29,
+            "flex_correct": 153,
+            "flex_acc": 93.29
+          },
+          "G2": {
+            "n": 253,
+            "strict_correct": 214,
+            "strict_acc": 84.58,
+            "flex_correct": 214,
+            "flex_acc": 84.58
+          },
+          "G3": {
+            "n": 237,
+            "strict_correct": 169,
+            "strict_acc": 71.31,
+            "flex_correct": 169,
+            "flex_acc": 71.31
+          },
+          "G4": {
+            "n": 120,
+            "strict_correct": 79,
+            "strict_acc": 65.83,
+            "flex_correct": 79,
+            "flex_acc": 65.83
+          },
+          "G5": {
+            "n": 126,
+            "strict_correct": 60,
+            "strict_acc": 47.62,
+            "flex_correct": 60,
+            "flex_acc": 47.62
+          },
+          "G6": {
+            "n": 198,
+            "strict_correct": 63,
+            "strict_acc": 31.82,
+            "flex_correct": 63,
+            "flex_acc": 31.82
+          }
+        },
+        "by_reasoning_step": {
+          "step_1": {
+            "n": 391,
+            "strict_correct": 342,
+            "strict_acc": 87.47,
+            "flex_correct": 342,
+            "flex_acc": 87.47
+          },
+          "step_2": {
+            "n": 441,
+            "strict_correct": 313,
+            "strict_acc": 70.98,
+            "flex_correct": 313,
+            "flex_acc": 70.98
+          },
+          "step_3": {
+            "n": 123,
+            "strict_correct": 55,
+            "strict_acc": 44.72,
+            "flex_correct": 55,
+            "flex_acc": 44.72
+          },
+          "step_4": {
+            "n": 42,
+            "strict_correct": 11,
+            "strict_acc": 26.19,
+            "flex_correct": 11,
+            "flex_acc": 26.19
+          },
+          "step_5": {
+            "n": 101,
+            "strict_correct": 17,
+            "strict_acc": 16.83,
+            "flex_correct": 17,
+            "flex_acc": 16.83
+          }
+        }
+      },
+      "nonmath": {
+        "arc_c": {
+          "n": 1165,
+          "correct": 906,
+          "acc": 77.77
+        },
+        "mmlu_nonmath": {
+          "n": 3011,
+          "correct": 2202,
+          "acc": 73.13
+        },
+        "ceval_nonmath": {
+          "n": 201,
+          "correct": 146,
+          "acc": 72.64
+        },
+        "macro_avg": 74.51
+      }
+    },
+    {
+      "name": "Q25-GhostFCRMS-s2026",
+      "path": "runs/qwen25-1.5b-r2sftv2-s2026/ghostloop_fc_rms/standard_hf",
+      "elapsed_sec": 191.9,
+      "priv_v2": {
+        "total": 36,
+        "track_a": 32,
+        "track_b": 4,
+        "g12": 11,
+        "g34": 10,
+        "g56": 11,
+        "caps": 1,
+        "avg_tok": 92.7
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "strict_correct": 125,
+        "strict_acc": 50.0,
+        "flex_correct": 125,
+        "flex_acc": 50.0,
+        "has_answer_tag": 250,
+        "length_cap": 0,
+        "avg_new_tokens": 86.9
+      },
+      "cmath_test": {
+        "n": 1098,
+        "strict_correct": 747,
+        "strict_acc": 68.03,
+        "flex_correct": 747,
+        "flex_acc": 68.03,
+        "has_answer_tag": 1093,
+        "length_cap": 5,
+        "avg_new_tokens": 47.3,
+        "by_grade": {
+          "G1": {
+            "n": 164,
+            "strict_correct": 156,
+            "strict_acc": 95.12,
+            "flex_correct": 156,
+            "flex_acc": 95.12
+          },
+          "G2": {
+            "n": 253,
+            "strict_correct": 214,
+            "strict_acc": 84.58,
+            "flex_correct": 214,
+            "flex_acc": 84.58
+          },
+          "G3": {
+            "n": 237,
+            "strict_correct": 173,
+            "strict_acc": 73.0,
+            "flex_correct": 173,
+            "flex_acc": 73.0
+          },
+          "G4": {
+            "n": 120,
+            "strict_correct": 76,
+            "strict_acc": 63.33,
+            "flex_correct": 76,
+            "flex_acc": 63.33
+          },
+          "G5": {
+            "n": 126,
+            "strict_correct": 62,
+            "strict_acc": 49.21,
+            "flex_correct": 62,
+            "flex_acc": 49.21
+          },
+          "G6": {
+            "n": 198,
+            "strict_correct": 66,
+            "strict_acc": 33.33,
+            "flex_correct": 66,
+            "flex_acc": 33.33
+          }
+        },
+        "by_reasoning_step": {
+          "step_1": {
+            "n": 391,
+            "strict_correct": 346,
+            "strict_acc": 88.49,
+            "flex_correct": 346,
+            "flex_acc": 88.49
+          },
+          "step_2": {
+            "n": 441,
+            "strict_correct": 322,
+            "strict_acc": 73.02,
+            "flex_correct": 322,
+            "flex_acc": 73.02
+          },
+          "step_3": {
+            "n": 123,
+            "strict_correct": 48,
+            "strict_acc": 39.02,
+            "flex_correct": 48,
+            "flex_acc": 39.02
+          },
+          "step_4": {
+            "n": 42,
+            "strict_correct": 12,
+            "strict_acc": 28.57,
+            "flex_correct": 12,
+            "flex_acc": 28.57
+          },
+          "step_5": {
+            "n": 101,
+            "strict_correct": 19,
+            "strict_acc": 18.81,
+            "flex_correct": 19,
+            "flex_acc": 18.81
+          }
+        }
+      },
+      "nonmath": {
+        "arc_c": {
+          "n": 1165,
+          "correct": 905,
+          "acc": 77.68
+        },
+        "mmlu_nonmath": {
+          "n": 3011,
+          "correct": 2208,
+          "acc": 73.33
+        },
+        "ceval_nonmath": {
+          "n": 201,
+          "correct": 147,
+          "acc": 73.13
+        },
+        "macro_avg": 74.71
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Verified Reference Training Stack (Linux x86_64 + Python 3.12.3 + CUDA 12.8 on NVIDIA A100-SXM4-40GB)
+# Install training & benchmark-prep dependencies into the training venv:
+#   python -m pip install -r requirements/verified.txt
+#   python -m pip install --no-deps -e .
+#
+# Install vLLM in a SEPARATE evaluation venv (recommended so vLLM pins do not overwrite torch):
+#   pip install vllm==0.32.0
+#   PYTHON=/path/to/train/python VLLM_PYTHON=/path/to/vllm/python bash scripts/repro_l3_toolcall.sh ...
+
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+triton==3.6.0
+transformers==5.12.1
+safetensors>=0.4.3
+peft==0.20.0
+datasets==4.8.4
+huggingface-hub==1.33.0

@@ -1,0 +1,140 @@
+{
+  "total_sec": 51.1,
+  "results": [
+    {
+      "name": "Q25I-Pure28L",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s777/pure/standard_hf",
+      "elapsed_sec": 16.5,
+      "n": 420,
+      "correct": 335,
+      "acc": 79.76,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 46.3,
+      "by_difficulty": {
+        "easy": {
+          "correct": 100,
+          "n": 100,
+          "acc": 100.0
+        },
+        "extreme": {
+          "correct": 77,
+          "n": 120,
+          "acc": 64.17
+        },
+        "hard": {
+          "correct": 158,
+          "n": 200,
+          "acc": 79.0
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 107,
+          "n": 150,
+          "acc": 71.33
+        },
+        "graph": {
+          "correct": 114,
+          "n": 150,
+          "acc": 76.0
+        },
+        "math": {
+          "correct": 114,
+          "n": 120,
+          "acc": 95.0
+        }
+      }
+    },
+    {
+      "name": "Q25I-Adapter28L",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s777/adapter/standard_hf",
+      "elapsed_sec": 15.2,
+      "n": 420,
+      "correct": 332,
+      "acc": 79.05,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 46.1,
+      "by_difficulty": {
+        "easy": {
+          "correct": 100,
+          "n": 100,
+          "acc": 100.0
+        },
+        "extreme": {
+          "correct": 78,
+          "n": 120,
+          "acc": 65.0
+        },
+        "hard": {
+          "correct": 154,
+          "n": 200,
+          "acc": 77.0
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 109,
+          "n": 150,
+          "acc": 72.67
+        },
+        "graph": {
+          "correct": 111,
+          "n": 150,
+          "acc": 74.0
+        },
+        "math": {
+          "correct": 112,
+          "n": 120,
+          "acc": 93.33
+        }
+      }
+    },
+    {
+      "name": "Q25I-TailLoopV1",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s777/tailloop_v1/standard_hf",
+      "elapsed_sec": 19.4,
+      "n": 420,
+      "correct": 333,
+      "acc": 79.29,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 46.3,
+      "by_difficulty": {
+        "easy": {
+          "correct": 100,
+          "n": 100,
+          "acc": 100.0
+        },
+        "extreme": {
+          "correct": 76,
+          "n": 120,
+          "acc": 63.33
+        },
+        "hard": {
+          "correct": 157,
+          "n": 200,
+          "acc": 78.5
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 102,
+          "n": 150,
+          "acc": 68.0
+        },
+        "graph": {
+          "correct": 116,
+          "n": 150,
+          "acc": 77.33
+        },
+        "math": {
+          "correct": 115,
+          "n": 120,
+          "acc": 95.83
+        }
+      }
+    }
+  ]
+}

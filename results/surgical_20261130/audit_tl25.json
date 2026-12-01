@@ -1,0 +1,21 @@
+{
+  "base_model": "models/Qwen--Qwen2.5-1.5B-Instruct",
+  "elapsed_sec": 20.2,
+  "results": [
+    {
+      "name": "TailLoopV1-2.5e6",
+      "path": "runs/qwen25-1.5b-instruct-purefmt-s42/pareto/tailloop_v1_lr2.5e6/standard_hf",
+      "kl_math500": 0.2141069918870926,
+      "kl_arc_c": 0.053750090301036835,
+      "kl_mgsm_zh": 0.8260198831558228,
+      "rel_early": 0.0006092663382408651,
+      "rel_embed": 0.0009436716094884981,
+      "rel_lm_head": 0.0009436716094884981,
+      "rel_mid": 0.0012581860200861629,
+      "rel_norm": 8.901964537192992e-07,
+      "rel_tail": 0.0014275256999697226,
+      "rel_total": 0.0009127839190062812,
+      "l2_total": 1.5402263373320038
+    }
+  ]
+}

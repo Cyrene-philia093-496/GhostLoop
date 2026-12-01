@@ -1,0 +1,35 @@
+# Python / Build
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv*/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# IDE, Env & Tracking
+.env
+.vscode/
+.idea/
+wandb/
+
+# Large model weights, runtime outputs & raw datasets
+models/
+data/
+runs/
+**/standard_hf/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.jsonl
+!examples/toy_*.jsonl
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db

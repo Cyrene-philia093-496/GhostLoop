@@ -1,0 +1,86 @@
+{
+  "elapsed_sec": 78.3,
+  "counts": {
+    "arc_c": 1165,
+    "mmlu_nonmath": 3011,
+    "ceval_nonmath": 201
+  },
+  "qwen25_1_5b": [
+    {
+      "name": "Q2.5-Base",
+      "arc_c": {
+        "n": 1165,
+        "correct": 902,
+        "acc": 77.42
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2194,
+        "acc": 72.87
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 144,
+        "acc": 71.64
+      },
+      "macro_avg": 73.98
+    },
+    {
+      "name": "Q2.5-Pure-Numina",
+      "arc_c": {
+        "n": 1165,
+        "correct": 862,
+        "acc": 73.99
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2146,
+        "acc": 71.27
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 146,
+        "acc": 72.64
+      },
+      "macro_avg": 72.63
+    },
+    {
+      "name": "Q2.5-Adapter-Numina",
+      "arc_c": {
+        "n": 1165,
+        "correct": 861,
+        "acc": 73.91
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2128,
+        "acc": 70.67
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 144,
+        "acc": 71.64
+      },
+      "macro_avg": 72.07
+    },
+    {
+      "name": "Q2.5-GhostLoop-Numina",
+      "arc_c": {
+        "n": 1165,
+        "correct": 854,
+        "acc": 73.3
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2136,
+        "acc": 70.94
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 143,
+        "acc": 71.14
+      },
+      "macro_avg": 71.79
+    }
+  ]
+}

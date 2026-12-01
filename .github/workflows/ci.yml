@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU PyTorch & dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install "transformers>=4.56.0" "safetensors>=0.4.3" pytest ruff
+          python -m pip install --no-deps -e .
+      - name: Bash syntax check
+        run: |
+          bash -n scripts/repro_l3_toolcall.sh
+          bash -n scripts/repro_l4_continual.sh
+      - name: Byte-compile all Python modules
+        run: python -m py_compile ghostloop/*.py examples/*.py benchmarks/*.py tests/*.py
+      - name: Ruff static check (syntax & undefined names)
+        run: ruff check ghostloop examples benchmarks tests
+      - name: Run CPU unit tests
+        run: pytest -q tests/

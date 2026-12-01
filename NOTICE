@@ -1,0 +1,9 @@
+GhostLoop (幽灵尾环)
+Copyright 2026 GhostLoop Contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Attributions:
+- `benchmarks/eval_public_suite.py` (`EN_FEW_SHOT`) includes 4 English few-shot
+  formatting exemplars adapted from the training split of `openai/gsm8k`
+  (Cobbe et al., 2021), licensed under the MIT License.

@@ -1,0 +1,18 @@
+{
+  "arc_c": {
+    "n": 1165,
+    "correct": 906,
+    "acc": 77.77
+  },
+  "mmlu_nonmath": {
+    "n": 3011,
+    "correct": 2207,
+    "acc": 73.3
+  },
+  "ceval_nonmath": {
+    "n": 201,
+    "correct": 147,
+    "acc": 73.13
+  },
+  "macro_avg": 74.73
+}

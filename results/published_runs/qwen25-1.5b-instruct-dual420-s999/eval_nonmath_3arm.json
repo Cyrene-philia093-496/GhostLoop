@@ -1,0 +1,61 @@
+{
+  "results": [
+    {
+      "name": "Q25I-Pure28L",
+      "arc_c": {
+        "n": 1165,
+        "correct": 902,
+        "acc": 77.42
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2212,
+        "acc": 73.46
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 144,
+        "acc": 71.64
+      },
+      "macro_avg": 74.17
+    },
+    {
+      "name": "Q25I-Adapter28L",
+      "arc_c": {
+        "n": 1165,
+        "correct": 905,
+        "acc": 77.68
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2219,
+        "acc": 73.7
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 142,
+        "acc": 70.65
+      },
+      "macro_avg": 74.01
+    },
+    {
+      "name": "Q25I-TailLoopV1",
+      "arc_c": {
+        "n": 1165,
+        "correct": 907,
+        "acc": 77.85
+      },
+      "mmlu_nonmath": {
+        "n": 3011,
+        "correct": 2213,
+        "acc": 73.5
+      },
+      "ceval_nonmath": {
+        "n": 201,
+        "correct": 144,
+        "acc": 71.64
+      },
+      "macro_avg": 74.33
+    }
+  ]
+}

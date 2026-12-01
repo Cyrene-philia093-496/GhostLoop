@@ -1,0 +1,50 @@
+{
+  "total_sec": 16.6,
+  "results": [
+    {
+      "name": "Q25-MidLoop-Dis",
+      "path": "runs/qwen25-1.5b-dual420-s42/midloop_l12_19_dis/standard_hf",
+      "elapsed_sec": 16.6,
+      "n": 420,
+      "correct": 323,
+      "acc": 76.9,
+      "tag_pct": 100.0,
+      "caps": 0,
+      "avg_tok": 46.2,
+      "by_difficulty": {
+        "easy": {
+          "correct": 97,
+          "n": 100,
+          "acc": 97.0
+        },
+        "extreme": {
+          "correct": 74,
+          "n": 120,
+          "acc": 61.67
+        },
+        "hard": {
+          "correct": 152,
+          "n": 200,
+          "acc": 76.0
+        }
+      },
+      "by_track": {
+        "csp": {
+          "correct": 91,
+          "n": 150,
+          "acc": 60.67
+        },
+        "graph": {
+          "correct": 118,
+          "n": 150,
+          "acc": 78.67
+        },
+        "math": {
+          "correct": 114,
+          "n": 120,
+          "acc": 95.0
+        }
+      }
+    }
+  ]
+}

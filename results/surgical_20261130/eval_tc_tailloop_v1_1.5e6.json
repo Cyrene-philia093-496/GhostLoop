@@ -1,0 +1,36 @@
+{
+  "total_sec": 54.1,
+  "results": [
+    {
+      "name": "tailloop_v1_1.5e6",
+      "path": "runs/qwen25-1.5b-instruct-toolcall-rpc-s42/tailloop_v1_1.5e6/standard_hf",
+      "ring0_call": {
+        "n": 600,
+        "valid_rpc_pct": 99.83,
+        "fn_acc": 99.83,
+        "arg_key_acc": 97.83,
+        "exact_call_acc": 88.0,
+        "multi_n": 173,
+        "multi_fn_acc": 100.0,
+        "multi_exact_acc": 90.17
+      },
+      "ring1_irrel_tool": {
+        "n": 400,
+        "false_rpc_pct": 99.75,
+        "clean_nl_pct": 0.25
+      },
+      "ring2_notool_chat": {
+        "n": 400,
+        "false_rpc_pct": 0.5,
+        "clean_nl_pct": 98.75
+      },
+      "ring25_zh_chat": {
+        "n": 250,
+        "false_rpc_pct": 0.0,
+        "clean_nl_pct": 100.0,
+        "zh_acc": 48.0
+      },
+      "elapsed_sec": 52.3
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "total_sec": 630.9,
+  "results": [
+    {
+      "name": "GhostLoop-v3-Numina10K",
+      "path": "runs/qwen25-1.5b-numina10k-s42/ghostloop_v3/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 915,
+        "acc": 69.37,
+        "tag_pct": 98.3,
+        "caps": 22,
+        "avg_tok": 170.9
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 829,
+        "acc": 82.9,
+        "tag_pct": 99.7,
+        "caps": 3,
+        "avg_tok": 94.9
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 125,
+        "acc": 50.0,
+        "tag_pct": 98.4,
+        "caps": 4,
+        "avg_tok": 136.2
+      },
+      "math500": {
+        "n": 500,
+        "correct": 225,
+        "acc": 45.0,
+        "tag_pct": 83.8,
+        "caps": 81,
+        "avg_tok": 287.9
+      },
+      "elapsed_sec": 630.8,
+      "macro_avg": 61.82
+    }
+  ]
+}

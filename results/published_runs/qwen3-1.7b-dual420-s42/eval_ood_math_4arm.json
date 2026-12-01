@@ -1,0 +1,160 @@
+{
+  "results": [
+    {
+      "name": "Q3-Base",
+      "path": "models/Qwen--Qwen3-1.7B",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 896,
+        "acc": 67.93,
+        "tag_pct": 99.2,
+        "caps": 11,
+        "avg_tok": 92.8
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 736,
+        "acc": 73.6,
+        "tag_pct": 98.7,
+        "caps": 13,
+        "avg_tok": 54.2
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 139,
+        "acc": 55.6,
+        "tag_pct": 100.0,
+        "caps": 0,
+        "avg_tok": 83.9
+      },
+      "math500": {
+        "n": 500,
+        "correct": 246,
+        "acc": 49.2,
+        "tag_pct": 78.8,
+        "caps": 103,
+        "avg_tok": 314.4
+      },
+      "elapsed_sec": 122.5,
+      "en_avg": 63.58,
+      "macro_avg": 61.58
+    },
+    {
+      "name": "Q3-Pure28L",
+      "path": "runs/qwen3-1.7b-dual420-s42/pure/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 868,
+        "acc": 65.81,
+        "tag_pct": 100.0,
+        "caps": 0,
+        "avg_tok": 73.4
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 754,
+        "acc": 75.4,
+        "tag_pct": 99.9,
+        "caps": 1,
+        "avg_tok": 43.0
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 137,
+        "acc": 54.8,
+        "tag_pct": 100.0,
+        "caps": 0,
+        "avg_tok": 70.6
+      },
+      "math500": {
+        "n": 500,
+        "correct": 234,
+        "acc": 46.8,
+        "tag_pct": 96.2,
+        "caps": 9,
+        "avg_tok": 162.4
+      },
+      "elapsed_sec": 75.6,
+      "en_avg": 62.67,
+      "macro_avg": 60.7
+    },
+    {
+      "name": "Q3-Adapter28L",
+      "path": "runs/qwen3-1.7b-dual420-s42/adapter/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 859,
+        "acc": 65.13,
+        "tag_pct": 99.8,
+        "caps": 2,
+        "avg_tok": 76.3
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 751,
+        "acc": 75.1,
+        "tag_pct": 99.7,
+        "caps": 3,
+        "avg_tok": 44.9
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 134,
+        "acc": 53.6,
+        "tag_pct": 100.0,
+        "caps": 0,
+        "avg_tok": 72.7
+      },
+      "math500": {
+        "n": 500,
+        "correct": 231,
+        "acc": 46.2,
+        "tag_pct": 90.0,
+        "caps": 22,
+        "avg_tok": 185.1
+      },
+      "elapsed_sec": 78.1,
+      "en_avg": 62.14,
+      "macro_avg": 60.01
+    },
+    {
+      "name": "Q3-TailLoopV1",
+      "path": "runs/qwen3-1.7b-dual420-s42/tailloop_v1/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 872,
+        "acc": 66.11,
+        "tag_pct": 99.8,
+        "caps": 2,
+        "avg_tok": 78.8
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 740,
+        "acc": 74.0,
+        "tag_pct": 99.7,
+        "caps": 2,
+        "avg_tok": 46.6
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 137,
+        "acc": 54.8,
+        "tag_pct": 99.6,
+        "caps": 1,
+        "avg_tok": 75.9
+      },
+      "math500": {
+        "n": 500,
+        "correct": 237,
+        "acc": 47.4,
+        "tag_pct": 75.6,
+        "caps": 26,
+        "avg_tok": 197.2
+      },
+      "elapsed_sec": 81.1,
+      "en_avg": 62.5,
+      "macro_avg": 60.58
+    }
+  ]
+}

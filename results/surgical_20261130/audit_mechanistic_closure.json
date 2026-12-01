@@ -1,0 +1,40 @@
+{
+  "base_model": "models/Qwen--Qwen2.5-1.5B-Instruct",
+  "elapsed_sec": 36.3,
+  "results": [
+    {
+      "name": "Pure-3e6",
+      "path": "runs/qwen25-1.5b-instruct-toolcall-rpc-s42/pure_lr3e6/standard_hf",
+      "kl_math500": 0.045392416417598724,
+      "kl_arc_c": 0.0038201548159122467,
+      "kl_mgsm_zh": 0.22073224186897278,
+      "kl_ring1_irrel": 12.813108444213867,
+      "kl_ring2_notool": 2.2151522636413574,
+      "rel_early": 0.0006826020314863329,
+      "rel_embed": 0.000716846313023379,
+      "rel_lm_head": 0.000716846313023379,
+      "rel_mid": 0.0014494500790017861,
+      "rel_norm": 9.952698919227994e-07,
+      "rel_tail": 0.0016629092847613575,
+      "rel_total": 0.0010115636999325213,
+      "l2_total": 1.7069067717814996
+    },
+    {
+      "name": "TailLoopV1-1.5e6",
+      "path": "runs/qwen25-1.5b-instruct-toolcall-rpc-s42/tailloop_v1_1.5e6/standard_hf",
+      "kl_math500": 0.009973396547138691,
+      "kl_arc_c": 0.0013973042368888855,
+      "kl_mgsm_zh": 0.06559225171804428,
+      "kl_ring1_irrel": 4.560550212860107,
+      "kl_ring2_notool": 0.2273530215024948,
+      "rel_early": 0.00036695796829732286,
+      "rel_embed": 0.0004264781973329099,
+      "rel_lm_head": 0.0004264781973329099,
+      "rel_mid": 0.0008289585369709606,
+      "rel_norm": 2.225491134298248e-07,
+      "rel_tail": 0.0009915360142143837,
+      "rel_total": 0.0005796187124617605,
+      "l2_total": 0.9780452831771743
+    }
+  ]
+}

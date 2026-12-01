@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghostloop-lm"
+dynamic = ["version"]
+description = "Zero-inference-overhead entropy-triggered tail-loop training scaffolding for LLMs: recurrent depth gains on hybrid SSMs and surgical low-spillover continual SFT on standard Transformers."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+    {name = "GhostLoop Contributors"},
+]
+requires-python = ">=3.10"
+keywords = [
+    "llm",
+    "fine-tuning",
+    "sft",
+    "continual-learning",
+    "surgical-fine-tuning",
+    "mamba",
+    "ssm",
+    "transformer",
+    "triton",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.4.0",
+    "transformers>=4.56.0",
+    "triton>=3.0.0; sys_platform == 'linux'",
+    "safetensors>=0.4.3",
+]
+
+[project.optional-dependencies]
+lora = ["peft>=0.13.0"]
+benchmarks = [
+    "peft>=0.13.0",
+    "datasets>=2.20.0",
+    "huggingface_hub>=0.25.0",
+]
+vllm = ["vllm>=0.10.2"]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/Cyrene-philia093-496/GhostLoop"
+Repository = "https://github.com/Cyrene-philia093-496/GhostLoop"
+Issues = "https://github.com/Cyrene-philia093-496/GhostLoop/issues"
+
+[project.scripts]
+ghostloop-train = "ghostloop.trainer:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "ghostloop.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["ghostloop*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

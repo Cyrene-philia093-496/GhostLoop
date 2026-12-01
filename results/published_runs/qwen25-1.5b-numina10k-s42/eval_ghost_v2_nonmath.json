@@ -1,0 +1,19 @@
+{
+  "name": "Q2.5-GhostLoop-v2-Numina",
+  "arc_c": {
+    "n": 1165,
+    "correct": 850,
+    "acc": 72.96
+  },
+  "mmlu_nonmath": {
+    "n": 3011,
+    "correct": 2105,
+    "acc": 69.91
+  },
+  "ceval_nonmath": {
+    "n": 201,
+    "correct": 139,
+    "acc": 69.15
+  },
+  "macro_avg": 70.67
+}

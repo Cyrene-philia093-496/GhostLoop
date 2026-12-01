@@ -1,0 +1,121 @@
+{
+  "results": [
+    {
+      "name": "Q25I-Pure28L",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s999/pure/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 698,
+        "acc": 52.92,
+        "tag_pct": 97.2,
+        "caps": 1,
+        "avg_tok": 77.7
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 665,
+        "acc": 66.5,
+        "tag_pct": 96.0,
+        "caps": 8,
+        "avg_tok": 46.0
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 118,
+        "acc": 47.2,
+        "tag_pct": 88.8,
+        "caps": 0,
+        "avg_tok": 75.1
+      },
+      "math500": {
+        "n": 500,
+        "correct": 165,
+        "acc": 33.0,
+        "tag_pct": 25.4,
+        "caps": 108,
+        "avg_tok": 296.3
+      },
+      "elapsed_sec": 72.1,
+      "en_avg": 50.81,
+      "macro_avg": 49.91
+    },
+    {
+      "name": "Q25I-Adapter28L",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s999/adapter/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 641,
+        "acc": 48.6,
+        "tag_pct": 83.7,
+        "caps": 36,
+        "avg_tok": 107.3
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 573,
+        "acc": 57.3,
+        "tag_pct": 80.8,
+        "caps": 68,
+        "avg_tok": 85.0
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 121,
+        "acc": 48.4,
+        "tag_pct": 85.6,
+        "caps": 1,
+        "avg_tok": 81.2
+      },
+      "math500": {
+        "n": 500,
+        "correct": 153,
+        "acc": 30.6,
+        "tag_pct": 21.2,
+        "caps": 112,
+        "avg_tok": 315.2
+      },
+      "elapsed_sec": 78.2,
+      "en_avg": 45.5,
+      "macro_avg": 46.23
+    },
+    {
+      "name": "Q25I-TailLoopV1",
+      "path": "runs/qwen25-1.5b-instruct-dual420-s999/tailloop_v1/standard_hf",
+      "gsm8k": {
+        "n": 1319,
+        "correct": 692,
+        "acc": 52.46,
+        "tag_pct": 91.0,
+        "caps": 11,
+        "avg_tok": 97.2
+      },
+      "svamp": {
+        "n": 1000,
+        "correct": 644,
+        "acc": 64.4,
+        "tag_pct": 92.5,
+        "caps": 30,
+        "avg_tok": 58.0
+      },
+      "mgsm_zh": {
+        "n": 250,
+        "correct": 123,
+        "acc": 49.2,
+        "tag_pct": 97.2,
+        "caps": 0,
+        "avg_tok": 77.9
+      },
+      "math500": {
+        "n": 500,
+        "correct": 157,
+        "acc": 31.4,
+        "tag_pct": 30.0,
+        "caps": 92,
+        "avg_tok": 276.4
+      },
+      "elapsed_sec": 73.9,
+      "en_avg": 49.42,
+      "macro_avg": 49.37
+    }
+  ]
+}

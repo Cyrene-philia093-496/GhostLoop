@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "GhostLoop: Zero-Inference-Overhead Entropy-Triggered Tail-Loop Scaffolding for LLM Fine-Tuning"
+message: "If you use GhostLoop or its surgical fine-tuning benchmarks in your research or engineering work, please cite this repository."
+type: software
+version: 0.1.0
+date-released: 2026-11-30
+license: Apache-2.0
+repository-code: "https://github.com/Cyrene-philia093-496/GhostLoop"
+url: "https://github.com/Cyrene-philia093-496/GhostLoop"
+authors:
+  - name: "GhostLoop Contributors"
+keywords:
+  - llm
+  - fine-tuning
+  - continual-learning
+  - surgical-fine-tuning
+  - mamba
+  - ssm
+  - transformer
+  - triton
