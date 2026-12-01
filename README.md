@@ -57,14 +57,14 @@ flowchart LR
 
 ## Key Empirical Findings (4 Architectures, Strictly Paired Controls)
 
-<p align="center">
-  <img src="./docs/assets/surgical_pareto_l3.svg" alt="GhostLoop L3 Surgical Tool-Calling Pareto Frontier and L4 Zero-Replay Continual SFT Retention" width="960">
-</p>
-
 Unfrozen training uses strictly paired batch schedules and random seeds (**matched backbone update budget**). `GhostLoop` and parameter-matched shallow `Adapter` additionally run 80 frozen-backbone warmup steps (`lr_backbone = 0`) to adapt their `~0.01%` auxiliary parameters before backbone updates begin; `LoRA` controls are merged back into standard HF weights via `merge_and_unload()` for zero-overhead inference comparison.
 
 ### Pillar 1 — Hybrid Linear-Attention / SSMs: Free Recurrent Depth Gains
 Fixed-size recurrent states (Gated DeltaNet / Mamba-2) bottleneck single-pass multi-step reasoning. Training-time tail loops deliver target-domain accuracy gains **above both `Pure` and parameter-matched shallow `Adapter`**, with zero extra inference cost:
+
+<p align="center">
+  <img src="./docs/assets/pillar1_ssm_and_anchor.svg" alt="GhostLoop Pillar 1 Hybrid SSM Monotonic Depth Gains and Cross-Architecture Tail-Layer Anchor Effect" width="960">
+</p>
 
 | Architecture (Standard Export) | Task & Reproducibility Tier | `Base` | `Pure` | `Adapter` (param-matched) | **`GhostLoop` (`TailLoop-v1`)** | Key Gain & OOD Trade-Off |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -73,6 +73,10 @@ Fixed-size recurrent states (Gated DeltaNet / Mamba-2) bottleneck single-pass mu
 
 ### Pillar 2 — Standard Full-Attention Transformers: Surgical Locality & Zero-Replay Continual SFT
 Full-attention models (`Qwen2.5-1.5B`, `Qwen3-1.7B`) already have quadratic KV depth, so GhostLoop's signature advantage becomes **Surgical Locality**: weight sharing across tail passes anchors tail-layer drift (`L20..L27` drift `12.5%–14.2%` lower than `Pure`, and `5/5` significantly lower than even `Adapter`, `t = -13.71, p = 0.00016`), reducing unintended spillover and catastrophic forgetting.
+
+<p align="center">
+  <img src="./docs/assets/surgical_pareto_l3.svg" alt="GhostLoop L3 Surgical Tool-Calling Pareto Frontier and L4 Zero-Replay Continual SFT Retention" width="960">
+</p>
 
 #### A. L3 Surgical Tool-Calling & 4-Ring Concentric Granularity (`Qwen2.5-1.5B-Instruct`, Zero Negative Replay)
 > **Reproducibility Tier**: ✅ **Public end-to-end reproducible** via [`scripts/repro_l3_toolcall.sh`](./scripts/repro_l3_toolcall.sh) (`~0.8–1.0 GPU·h` on `1× A100-40GB`; archived JSONs in `results/surgical_20261130/`). *(Table uses explicit `lr=` labels; archived directory/JSON IDs use compact tokens such as `pure_1.5e6`.)*
@@ -278,7 +282,7 @@ GhostLoop/
 │   └── published_runs/             # Machine-verified JSON summaries for Qwen2.5 (8-seed), Qwen3-1.7B & Granite Dual-420
 ├── docs/
 │   ├── TECHNICAL_REPORT.md         # Full technical report (all architectures, 10-arm Pareto, failed ablations)
-│   └── assets/surgical_pareto_l3.svg # Vector summary plot of L3 Pareto frontier & L4 continual retention
+│   └── assets/                     # Vector SVG figures (Pillar 1 SSM/Anchor, L3/L4 Pareto, 10-arm & Granite L3)
 ├── .github/workflows/ci.yml        # Automated bash -n, py_compile, ruff & CPU pytest CI
 ├── README.md                       # English documentation
 ├── README_ZH.md                    # Chinese documentation

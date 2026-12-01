@@ -57,14 +57,14 @@ flowchart LR
 
 ## 核心实证结论（4 大架构、严格配对对照）
 
-<p align="center">
-  <img src="./docs/assets/surgical_pareto_l3.svg" alt="GhostLoop L3 外科手术式工具调用帕累托前沿与 L4 零回放连续微调留存对比" width="960">
-</p>
-
 解冻阶段采用严格配对的批次调度与随机种子（**对齐主干参数更新预算**）；`GhostLoop` 与参数量对齐的浅层 `Adapter` 在解冻前额外执行 80 步冻结主干的辅助减震预热（`lr_backbone = 0`，主干权重零更新）；标准 `LoRA` 对照臂在训练后通过 `merge_and_unload()` 合并回标准 HF 权重，以零额外推理开销口径公平对比。
 
 ### 支柱一：混合线性注意力 / SSM 架构 —— 零额外推理成本的循环深度增益
 固定尺寸循环状态（Gated DeltaNet / Mamba-2）存在单次前向推理深度瓶颈；训练期尾环在**浅层减震器之上进一步带来纯目标域准确率跃升**，且导出后推理期完全零额外开销：
+
+<p align="center">
+  <img src="./docs/assets/pillar1_ssm_and_anchor.svg" alt="GhostLoop 支柱一混合 SSM 单调阶梯增益与三架构尾层锚定效应" width="960">
+</p>
 
 | 架构（标准原版权重导出） | 任务与复现分级 | `Base` | `Pure` | `Adapter`（同参数量） | **`GhostLoop`（`TailLoop-v1`）** | 核心增益与 OOD 权衡 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -73,6 +73,10 @@ flowchart LR
 
 ### 支柱二：标准全注意力 Transformer —— 外科手术式局部性与零回放连续多技能叠加
 全注意力模型（`Qwen2.5-1.5B`、`Qwen3-1.7B`）本身具备二次 KV 深度，GhostLoop 的核心价值转化为**外科手术式局部性**：尾 8 层共享权重循环产生强烈的**尾层锚定效应**（`L20..L27` 相对权重漂移比 `Pure` 低 `12.5%–14.2%`，5/5 种子显著低于浅层 `Adapter`，`t = -13.71, p = 0.00016`），大幅抑制向邻近场景的误触发溢出与灾难性遗忘。
+
+<p align="center">
+  <img src="./docs/assets/surgical_pareto_l3.svg" alt="GhostLoop L3 外科手术式工具调用帕累托前沿与 L4 零回放连续微调留存对比" width="960">
+</p>
 
 #### A. L3 非数学真实场景：工具调用四层同心颗粒度隔离（`Qwen2.5-1.5B-Instruct`，零负样本回放）
 > **复现分级**：✅ **公开端到端可复现**，见 [`scripts/repro_l3_toolcall.sh`](./scripts/repro_l3_toolcall.sh)（单卡 A100-40GB 约 `0.8–1.0 GPU·h`；原始汇总在 `results/surgical_20261130/`）。*（下表以明确 `lr=` 展示真实学习率；历史目录与 JSON 内部 ID 保留 `pure_1.5e6` 等简写。）*
@@ -277,7 +281,7 @@ GhostLoop/
 │   └── published_runs/             # Qwen2.5（8 种子）、Qwen3-1.7B 与 Granite Dual-420 原始汇总 JSON
 ├── docs/
 │   ├── TECHNICAL_REPORT.md         # 完整技术报告（全部架构、10 臂帕累托、机制审计与淘汰消融记录）
-│   └── assets/surgical_pareto_l3.svg # L3 帕累托前沿与 L4 连续微调留存对比矢量图
+│   └── assets/                     # 实验矢量 SVG 图集（支柱一 SSM 与锚定、L3/L4 帕累托、10 臂与 Granite L3）
 ├── .github/workflows/ci.yml        # 最小自动化 CI（bash -n、py_compile、ruff 与 CPU pytest）
 ├── README.md                       # 英文主文档
 ├── README_ZH.md                    # 中文文档

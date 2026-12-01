@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-label="GhostLoop Pillar 1 Hybrid SSM Staircase and Cross-Architecture Tail-Layer Anchor Effect">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; rx: 10; }
+      .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .better { font-weight: 700; fill: #047857; }
+      .axis-lbl { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .tick { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3,3; }
+      .axis { stroke: #94a3b8; stroke-width: 1.2; }
+      .ref-line { stroke: #64748b; stroke-width: 1.3; stroke-dasharray: 4,3; }
+      .grp-lbl { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .bar-val { font: 600 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e293b; paint-order: stroke; stroke: #f8fafc; stroke-width: 4px; stroke-linejoin: round; }
+      .badge-txt { font: 700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1d4ed8; }
+      .legend { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .note { font: 400 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="410" rx="12" />
+
+  <!-- PANEL A: Pillar 1 Hybrid SSM Monotonic Depth Staircase -->
+  <rect class="panel" x="16" y="16" width="458" height="378" />
+  <text class="title" x="34" y="42">A. Pillar 1 — Hybrid SSM Monotonic Depth Gains</text>
+  <text class="subtitle" x="34" y="59">Standard Export · Base → Pure → Adapter → GhostLoop — <tspan class="better">Higher = Better</tspan></text>
+
+  <!-- Plot Y: 0% at y=312, 90% at y=96 -> 2.40 px per 1% -->
+  <line class="grid" x1="62" y1="264" x2="458" y2="264" />
+  <line class="grid" x1="62" y1="216" x2="458" y2="216" />
+  <line class="grid" x1="62" y1="168" x2="458" y2="168" />
+  <line class="grid" x1="62" y1="120" x2="458" y2="120" />
+  <line class="axis" x1="62" y1="90" x2="62" y2="312" />
+  <line class="axis" x1="62" y1="312" x2="458" y2="312" />
+
+  <text class="tick" x="55" y="316" text-anchor="end">0%</text>
+  <text class="tick" x="55" y="268" text-anchor="end">20%</text>
+  <text class="tick" x="55" y="220" text-anchor="end">40%</text>
+  <text class="tick" x="55" y="172" text-anchor="end">60%</text>
+  <text class="tick" x="55" y="124" text-anchor="end">80%</text>
+  <text class="axis-lbl" x="28" y="201" text-anchor="middle" transform="rotate(-90 28 201)">Target Reasoning Accuracy %</text>
+
+  <!-- Group 1: Granite-4.0-H-1B Dual-420 (25.0, 76.4, 77.4, 78.3) -->
+  <!-- x = 74, 102, 130, 158 (w=23, center=127.5) -->
+  <rect x="74"  y="252.0" width="23" height="60.0"  rx="3" fill="#cbd5e1" />
+  <text class="bar-val" x="85.5"  y="247" text-anchor="middle" fill="#64748b">25.0</text>
+  <rect x="102" y="128.6" width="23" height="183.4" rx="3" fill="#64748b" />
+  <text class="bar-val" x="113.5" y="123" text-anchor="middle">76.4</text>
+  <rect x="130" y="126.2" width="23" height="185.8" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="141.5" y="121" text-anchor="middle">77.4</text>
+  <rect x="158" y="124.1" width="23" height="187.9" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="169.5" y="119" text-anchor="middle" fill="#1d4ed8">78.3</text>
+  <rect x="92" y="92" width="90" height="18" rx="9" fill="#dbeafe" />
+  <text class="badge-txt" x="137" y="104" text-anchor="middle">+8q / +4q vs Adp</text>
+  <text class="grp-lbl" x="127.5" y="330" text-anchor="middle">Granite-4.0-H</text>
+  <text class="note" x="127.5" y="343" text-anchor="middle">Dual-420 (420q)</text>
+
+  <!-- Group 2: Granite Extreme Hardest (12.5, 58.3, 59.2, 62.5) -->
+  <!-- x = 204, 232, 260, 288 (center=257.5) -->
+  <rect x="204" y="282.0" width="23" height="30.0"  rx="3" fill="#cbd5e1" />
+  <text class="bar-val" x="215.5" y="277" text-anchor="middle" fill="#64748b">12.5</text>
+  <rect x="232" y="172.1" width="23" height="139.9" rx="3" fill="#64748b" />
+  <text class="bar-val" x="243.5" y="167" text-anchor="middle">58.3</text>
+  <rect x="260" y="169.9" width="23" height="142.1" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="271.5" y="165" text-anchor="middle">59.2</text>
+  <rect x="288" y="162.0" width="23" height="150.0" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="299.5" y="157" text-anchor="middle" fill="#1d4ed8">62.5</text>
+  <rect x="225" y="132" width="84" height="18" rx="9" fill="#dbeafe" />
+  <text class="badge-txt" x="267" y="144" text-anchor="middle">+4.17 pp vs Pure</text>
+  <text class="grp-lbl" x="257.5" y="330" text-anchor="middle">Granite Extreme</text>
+  <text class="note" x="257.5" y="343" text-anchor="middle">Hardest Subset</text>
+
+  <!-- Group 3: Qwen3.5-0.8B Pilot ElemMath-v2 (27.0, 30.0, 33.7, 36.7) -->
+  <!-- x = 334, 362, 390, 418 (center=387.5) -->
+  <rect x="334" y="247.2" width="23" height="64.8"  rx="3" fill="#cbd5e1" />
+  <text class="bar-val" x="345.5" y="242" text-anchor="middle" fill="#64748b">27.0</text>
+  <rect x="362" y="240.0" width="23" height="72.0"  rx="3" fill="#64748b" />
+  <text class="bar-val" x="373.5" y="235" text-anchor="middle">30.0</text>
+  <rect x="390" y="231.1" width="23" height="80.9"  rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="401.5" y="226" text-anchor="middle">33.7</text>
+  <rect x="418" y="223.9" width="23" height="88.1"  rx="3" fill="#2563eb" />
+  <text class="bar-val" x="429.5" y="219" text-anchor="middle" fill="#1d4ed8">36.7</text>
+  <rect x="333" y="191" width="114" height="18" rx="9" fill="#dbeafe" />
+  <text class="badge-txt" x="390" y="203" text-anchor="middle">+6.7 / +3.0 (p=0.035)</text>
+  <text class="grp-lbl" x="387.5" y="330" text-anchor="middle">Qwen3.5-0.8B (Pilot)</text>
+  <text class="note" x="387.5" y="343" text-anchor="middle">ElemMath-v2 (3×3)</text>
+
+  <!-- Legend A -->
+  <rect x="74"  y="368" width="10" height="10" rx="2" fill="#cbd5e1" />
+  <text class="legend" x="89"  y="377">Base</text>
+  <rect x="136" y="368" width="10" height="10" rx="2" fill="#64748b" />
+  <text class="legend" x="151" y="377">Pure SFT</text>
+  <rect x="220" y="368" width="10" height="10" rx="2" fill="#f59e0b" />
+  <text class="legend" x="235" y="377">Adapter (param-matched)</text>
+  <rect x="374" y="368" width="10" height="10" rx="2" fill="#2563eb" />
+  <text class="legend" x="389" y="377">GhostLoop</text>
+
+  <!-- PANEL B: Cross-Architecture Tail-Layer Anchor Effect & KL(MATH-500) -->
+  <rect class="panel" x="488" y="16" width="456" height="378" />
+  <text class="title" x="506" y="42">B. Mechanistic Anchor Effect Across 3 Architectures</text>
+  <text class="subtitle" x="506" y="59">Normalized to Pure SFT = 100% (Dashed Line) — <tspan class="better">Lower = Better</tspan></text>
+
+  <!-- X axis: x in [636, 868] maps 0..110% -> 2.109 px per 1%; 100% is at x=846.9 -->
+  <line class="grid" x1="678.2" y1="86" x2="678.2" y2="326" />
+  <line class="grid" x1="720.4" y1="86" x2="720.4" y2="326" />
+  <line class="grid" x1="762.5" y1="86" x2="762.5" y2="326" />
+  <line class="grid" x1="804.7" y1="86" x2="804.7" y2="326" />
+  <line class="ref-line" x1="846.9" y1="82" x2="846.9" y2="326" />
+  <text class="note" x="846.9" y="79" text-anchor="middle" fill="#475569">Pure = 100%</text>
+
+  <line class="axis" x1="636" y1="86" x2="636" y2="326" />
+  <line class="axis" x1="636" y1="326" x2="875" y2="326" />
+
+  <text class="tick" x="636"   y="341" text-anchor="middle">0%</text>
+  <text class="tick" x="678.2" y="341" text-anchor="middle">20%</text>
+  <text class="tick" x="720.4" y="341" text-anchor="middle">40%</text>
+  <text class="tick" x="762.5" y="341" text-anchor="middle">60%</text>
+  <text class="tick" x="804.7" y="341" text-anchor="middle">80%</text>
+  <text class="tick" x="846.9" y="341" text-anchor="middle">100%</text>
+  <text class="axis-lbl" x="756" y="358" text-anchor="middle">% of Pure SFT Baseline (Lower is Better)</text>
+
+  <!-- Row 1: Qwen2.5-1.5B (5 seeds) Tail Drift L20..27: Adp 89.7% (1.813e-3), GL 87.5% (1.769e-3) -->
+  <text class="grp-lbl" x="629" y="106" text-anchor="end">Qwen2.5 (5 seeds)</text>
+  <text class="note" x="629" y="119" text-anchor="end">Tail Drift L20..27</text>
+  <rect x="636" y="92"  width="189.2" height="13" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="830" y="102">89.7% (1.81e-3)</text>
+  <rect x="636" y="108" width="184.5" height="13" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="825" y="118" fill="#1d4ed8">87.5% (p=0.00016)</text>
+
+  <!-- Row 2: Qwen3-1.7B Tail Drift L20..27: Adp 92.5% (0.656e-3), GL 85.8% (0.608e-3) -->
+  <text class="grp-lbl" x="629" y="153" text-anchor="end">Qwen3-1.7B (s42)</text>
+  <text class="note" x="629" y="166" text-anchor="end">Tail Drift L20..27</text>
+  <rect x="636" y="139" width="195.1" height="13" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="836" y="149">92.5% (0.66e-3)</text>
+  <rect x="636" y="155" width="181.0" height="13" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="822" y="165" fill="#1d4ed8">85.8% (-14.2%)</text>
+
+  <!-- Row 3: Granite-4.0-H Tail Drift L32..39: Adp 93.1% (0.363e-3), GL 92.2% (0.359e-3) -->
+  <text class="grp-lbl" x="629" y="200" text-anchor="end">Granite-4.0-H (s42)</text>
+  <text class="note" x="629" y="213" text-anchor="end">Tail Drift L32..39</text>
+  <rect x="636" y="186" width="196.4" height="13" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="837" y="196">93.1% (0.363e-3)</text>
+  <rect x="636" y="202" width="194.5" height="13" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="835" y="212" fill="#1d4ed8">92.2% (-7.8%)</text>
+
+  <!-- Row 4: Qwen2.5 (5 seeds) KL(MATH-500): Adp 84.9% (0.932), GL 82.5% (0.907) -->
+  <text class="grp-lbl" x="629" y="247" text-anchor="end">Qwen2.5 (5 seeds)</text>
+  <text class="note" x="629" y="260" text-anchor="end">KL(MATH-500)</text>
+  <rect x="636" y="233" width="179.1" height="13" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="820" y="243">84.9% (0.932)</text>
+  <rect x="636" y="249" width="174.0" height="13" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="815" y="259" fill="#1d4ed8">82.5% (-17.5%)</text>
+
+  <!-- Row 5: Granite-4.0-H KL(MATH-500): Adp 59.5% (0.495), GL 52.1% (0.434) -->
+  <text class="grp-lbl" x="629" y="294" text-anchor="end">Granite-4.0-H (s42)</text>
+  <text class="note" x="629" y="307" text-anchor="end">KL(MATH-500)</text>
+  <rect x="636" y="280" width="125.5" height="13" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="766" y="290">59.5% (0.495)</text>
+  <rect x="636" y="296" width="109.9" height="13" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="751" y="306" fill="#1d4ed8">52.1% (-47.9% vs Pure!)</text>
+
+  <!-- Legend B -->
+  <rect x="560" y="370" width="10" height="10" rx="2" fill="#f59e0b" />
+  <text class="legend" x="575" y="379">Adapter (param-matched)</text>
+  <rect x="742" y="370" width="10" height="10" rx="2" fill="#2563eb" />
+  <text class="legend" x="757" y="379">GhostLoop (TailLoop-v1)</text>
+</svg>

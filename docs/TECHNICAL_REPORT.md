@@ -52,6 +52,10 @@ Given an $N$-layer decoder backbone (`L_0 .. L_{N-1}`) with hidden size $D$:
 
 ## 2. Pillar 1 — Hybrid Linear-Attention / SSM Validation
 
+<p align="center">
+  <img src="./assets/pillar1_ssm_and_anchor.svg" alt="GhostLoop Pillar 1 Hybrid SSM Monotonic Depth Gains and Cross-Architecture Tail-Layer Anchor Effect" width="960">
+</p>
+
 ### 2.1 `Qwen3.5-0.8B` (24L Hybrid GDN, 3×3 Paired Seeds — Pilot Study)
 > **Reproducibility Tier**: **Pilot summary only** (conducted on a separate prototype branch with native GDN `linear_attn` and a sealed private test set; not reproducible from `v0.1.0` alone).
 
@@ -107,6 +111,10 @@ To rule out a Qwen3.5-specific coincidence, we tested a 100% non-Qwen hybrid SSM
 ### 4.1 Experiment 1 — 10-Arm Pareto Frontier Control on Pure Format-Conversion SFT
 > **Reproducibility Tier**: **Public end-to-end reproducible** via `benchmarks/build_pure_format_json.py`, `ghostloop/trainer.py`, and `benchmarks/eval_pure_format_vllm.py`. Source JSON: `results/surgical_20261130/pareto_summary_10arm.json`.
 
+<p align="center">
+  <img src="./assets/pareto_10arm_and_granite_l3.svg" alt="GhostLoop Experiment 1 10-Arm Pure-Format Pareto Control and Experiment 4 IBM Granite-4.0-H L3 Audit" width="960">
+</p>
+
 To eliminate knowledge confounds, we generated 6,416 unfiltered English `gsm8k_train` solutions from `Qwen2.5-1.5B-Instruct` itself and reformatted them verbatim into minified compact JSON v2 (`{"v":"2.0","n":...,"t":[{"k":1,"x":"..."}],"a":"..."}`, bare prompt `Question: ...\nAnswer:\n`, `Step-0 val_ce = 1.3490`). Crucially, we ran a **10-arm Pareto control sweep** to test whether lower spillover was merely equivalent to using a smaller LR on `Pure` or using `LoRA`.
 
 | Arm (`Qwen2.5-1.5B-Instruct`, `s42`) | `valCE` | GSM8K JSON / Strict / Acc | SVAMP Strict / Acc | ZH Spillover (`MGSM-zh`) | `KL_ZH` | Native Math (3,069q) | Non-Math (4,377q) | `KL_M5` / `KL_ARC` | Total `L2` |
@@ -131,6 +139,10 @@ To eliminate knowledge confounds, we generated 6,416 unfiltered English `gsm8k_t
 
 ### 4.2 Experiment 2 — L3 Non-Math Surgical Tool-Calling & 4-Ring Concentric Granularity (`Qwen2.5-1.5B-Instruct`)
 > **Reproducibility Tier**: **Public end-to-end reproducible** via `scripts/repro_l3_toolcall.sh`. Source JSONs: `results/surgical_20261130/exp2_toolcall_summary.json`, `results/surgical_20261130/audit_mechanistic_6arm.json`, `results/surgical_20261130/audit_mechanistic_closure.json`.
+
+<p align="center">
+  <img src="./assets/surgical_pareto_l3.svg" alt="GhostLoop L3 Surgical Tool-Calling Pareto Frontier and L4 Zero-Replay Continual SFT Retention" width="960">
+</p>
 
 Built from `glaiveai/glaive-function-calling-v2` with strict API-function-disjoint train/val/test splits (`4,437` positive calls across `374` APIs; `600` unseen-API test calls across `161` APIs; custom `<<RPC2>>{"fn":...,"args":{...}}<</RPC2>>` envelope; `Step-0 val_ce = 3.2154`; **ZERO negative examples in training**).
 

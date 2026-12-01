@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-label="GhostLoop Experiment 1 10-Arm Pure-Format Pareto Control and Experiment 4 Granite-4.0-H L3 Contrast">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; rx: 10; }
+      .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 11.2px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .better { font-weight: 700; fill: #047857; }
+      .axis-lbl { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .tick { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3,3; }
+      .axis { stroke: #94a3b8; stroke-width: 1.2; }
+      .ref-line { stroke: #64748b; stroke-width: 1.3; stroke-dasharray: 4,3; }
+      .pt-lbl { font: 600 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .bar-val { font: 600 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e293b; paint-order: stroke; stroke: #f8fafc; stroke-width: 4px; stroke-linejoin: round; }
+      .legend { font: 500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .note { font: 400 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+      .callout { font: 600 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0369a1; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="410" rx="12" />
+
+  <!-- PANEL A: Exp 1 — 10-Arm Pure-Format Pareto Control (Total Weight L2 vs MGSM-zh Spillover %) -->
+  <rect class="panel" x="16" y="16" width="458" height="378" />
+  <text class="title" x="34" y="42">A. Exp 1 — 10-Arm Pure-Format Pareto Control</text>
+  <text class="subtitle" x="34" y="59">Total Weight Drift (L2) vs. MGSM-zh Spillover (%) — <tspan class="better">Lower-left = Better</tspan></text>
+
+  <!-- Plot A: x in [70, 454] maps L2 in [0.5, 6.8] (60.95 px/unit); y in [90, 314] maps 100%..0% (2.24 px/%) -->
+  <line class="grid" x1="70" y1="269.2" x2="454" y2="269.2" />
+  <line class="grid" x1="70" y1="224.4" x2="454" y2="224.4" />
+  <line class="grid" x1="70" y1="179.6" x2="454" y2="179.6" />
+  <line class="grid" x1="70" y1="134.8" x2="454" y2="134.8" />
+  <line class="grid" x1="70" y1="90.0"  x2="454" y2="90.0" />
+  <!-- Vertical grid: L2 = 1, 2, 3, 4, 5, 6 -->
+  <line class="grid" x1="100.5" y1="90" x2="100.5" y2="314" />
+  <line class="grid" x1="161.4" y1="90" x2="161.4" y2="314" />
+  <line class="grid" x1="222.4" y1="90" x2="222.4" y2="314" />
+  <line class="grid" x1="283.3" y1="90" x2="283.3" y2="314" />
+  <line class="grid" x1="344.3" y1="90" x2="344.3" y2="314" />
+  <line class="grid" x1="405.2" y1="90" x2="405.2" y2="314" />
+
+  <line class="axis" x1="70" y1="90" x2="70" y2="314" />
+  <line class="axis" x1="70" y1="314" x2="454" y2="314" />
+
+  <text class="tick" x="62" y="318" text-anchor="end">0%</text>
+  <text class="tick" x="62" y="273" text-anchor="end">20%</text>
+  <text class="tick" x="62" y="228" text-anchor="end">40%</text>
+  <text class="tick" x="62" y="183" text-anchor="end">60%</text>
+  <text class="tick" x="62" y="138" text-anchor="end">80%</text>
+  <text class="tick" x="62" y="94"  text-anchor="end">100%</text>
+  <text class="tick" x="100.5" y="329" text-anchor="middle">1</text>
+  <text class="tick" x="161.4" y="329" text-anchor="middle">2</text>
+  <text class="tick" x="222.4" y="329" text-anchor="middle">3</text>
+  <text class="tick" x="283.3" y="329" text-anchor="middle">4</text>
+  <text class="tick" x="344.3" y="329" text-anchor="middle">5</text>
+  <text class="tick" x="405.2" y="329" text-anchor="middle">6</text>
+
+  <text class="axis-lbl" x="262" y="348" text-anchor="middle">Total Weight Drift L2 Norm (Lower is Quieter)</text>
+  <text class="axis-lbl" x="28" y="202" text-anchor="middle" transform="rotate(-90 28 202)">MGSM-zh JSON Spillover %</text>
+
+  <!-- Better Pareto corner shade -->
+  <rect x="71" y="236" width="110" height="77" fill="#10b981" fill-opacity="0.08" />
+  <text class="note" x="76" y="308" fill="#047857">Geometric Locality Zone</text>
+
+  <!-- Pure SFT curve: (1.18, 41.2) -> (1.88, 66.0) -> (2.79, 92.8) -->
+  <polyline fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4" points="111.4,221.7 154.1,166.2 209.6,106.1" />
+  <!-- GhostLoop curve: (1.54, 26.4) -> (2.69, 66.8) -> (3.16, 91.2) -> (3.59, 88.4) -->
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.3" points="133.4,254.9 203.5,164.4" />
+  <polyline fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="3,3" points="203.5,164.4 232.1,109.7 258.3,116.0" />
+
+  <!-- Pure points -->
+  <circle cx="111.4" cy="221.7" r="4.8" fill="#64748b" />
+  <text class="note" x="98" y="209" text-anchor="middle" style="paint-order: stroke; stroke: #f8fafc; stroke-width: 4px; stroke-linejoin: round;">Pure 1.5e-6</text>
+  <circle cx="154.1" cy="166.2" r="4.8" fill="#64748b" />
+  <text class="note" x="145" y="160" text-anchor="end">Pure 3e-6</text>
+  <circle cx="209.6" cy="106.1" r="4.8" fill="#64748b" />
+  <text class="note" x="195" y="99" text-anchor="end">Pure/Adp 5e-6 (92.8%)</text>
+
+  <!-- Adapter 5e-6: (2.67, 92.8) -->
+  <rect x="198.3" y="102.1" width="8" height="8" fill="#f59e0b" />
+
+  <!-- GhostLoop sweet-spot points -->
+  <circle cx="133.4" cy="254.9" r="6.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />
+  <text class="pt-lbl" x="144" y="253" fill="#1d4ed8">GL 2.5e-6 (26.4%)</text>
+  <text class="note" x="144" y="265" fill="#1d4ed8">+30% L2 vs Pure 1.5e-6, -14.8 pp FP!</text>
+
+  <circle cx="203.5" cy="164.4" r="6.2" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />
+  <text class="pt-lbl" x="214" y="163" fill="#1d4ed8">GL 5e-6 (66.8%)</text>
+  <text class="note" x="214" y="175" fill="#1d4ed8">Matched L2, -26 pp vs Pure/Adp</text>
+
+  <!-- Over-trained GhostLoop (transparently shown as hollow rings) -->
+  <circle cx="232.1" cy="109.7" r="4.8" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+  <circle cx="258.3" cy="116.0" r="4.8" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+  <text class="note" x="268" y="114">GL 1.5ep / 7e-6</text>
+  <text class="note" x="268" y="125">(over-trained)</text>
+
+  <!-- LoRA points -->
+  <polygon points="329.0,197.8 334.5,208.8 323.5,208.8" fill="#ef4444" />
+  <text class="note" x="329" y="222" text-anchor="middle" fill="#dc2626">LoRA r=32</text>
+  <text class="note" x="329" y="233" text-anchor="middle" fill="#dc2626">(L2=4.75)</text>
+  <polygon points="429.0,196.9 434.5,207.9 423.5,207.9" fill="#ef4444" />
+  <text class="note" x="424" y="222" text-anchor="middle" fill="#dc2626">LoRA r=16</text>
+  <text class="note" x="424" y="233" text-anchor="middle" fill="#dc2626">(L2=6.39)</text>
+
+  <!-- Legend A -->
+  <circle cx="72" cy="374" r="4.5" fill="#2563eb" />
+  <text class="legend" x="81" y="378">GhostLoop</text>
+  <circle cx="150" cy="374" r="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+  <text class="legend" x="159" y="378">GL over-trained</text>
+  <circle cx="254" cy="374" r="4" fill="#64748b" />
+  <text class="legend" x="263" y="378">Pure</text>
+  <rect x="301" y="370" width="8" height="8" fill="#f59e0b" />
+  <text class="legend" x="313" y="378">Adapter</text>
+  <polygon points="373,369 378,378 368,378" fill="#ef4444" />
+  <text class="legend" x="383" y="378">LoRA</text>
+
+  <!-- PANEL B: Exp 4 — Cross-Architecture L3 Contrast on IBM Granite-4.0-H-1B (Mamba-2) -->
+  <rect class="panel" x="488" y="16" width="456" height="378" />
+  <text class="title" x="506" y="42">B. Exp 4 — IBM Granite-4.0-H-1B (Mamba-2) L3 Audit</text>
+  <text class="subtitle" x="506" y="59">Continuous KL Probes at lr=4e-6 (Pure = 100%) — <tspan class="better">Lower = Better</tspan></text>
+
+  <!-- X axis: x in [610, 862] maps 0..115% -> 2.191 px per 1%; 100% is at x=829.1 -->
+  <line class="grid" x1="653.8" y1="88" x2="653.8" y2="274" />
+  <line class="grid" x1="697.6" y1="88" x2="697.6" y2="274" />
+  <line class="grid" x1="741.5" y1="88" x2="741.5" y2="274" />
+  <line class="grid" x1="785.3" y1="88" x2="785.3" y2="274" />
+  <line class="ref-line" x1="829.1" y1="84" x2="829.1" y2="274" />
+  <text class="note" x="829.1" y="80" text-anchor="middle" fill="#475569">Pure 4e-6 = 100%</text>
+
+  <line class="axis" x1="610" y1="88" x2="610" y2="274" />
+  <line class="axis" x1="610" y1="274" x2="870" y2="274" />
+
+  <text class="tick" x="610"   y="289" text-anchor="middle">0%</text>
+  <text class="tick" x="653.8" y="289" text-anchor="middle">20%</text>
+  <text class="tick" x="697.6" y="289" text-anchor="middle">40%</text>
+  <text class="tick" x="741.5" y="289" text-anchor="middle">60%</text>
+  <text class="tick" x="785.3" y="289" text-anchor="middle">80%</text>
+  <text class="tick" x="829.1" y="289" text-anchor="middle">100%</text>
+
+  <!-- Group 1: KL(Ring 2 Chat): Pure 16.31 (100%), Adp 14.48 (88.8%), LoRA 14.57 (89.3%), GL 13.36 (81.9%) -->
+  <text class="pt-lbl" x="603" y="114" text-anchor="end">KL(Ring 2 Chat)</text>
+  <text class="note" x="603" y="126" text-anchor="end">Pure = 16.31</text>
+  <rect x="610" y="95"  width="194.6" height="12" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="810" y="105">88.8% (14.48)</text>
+  <rect x="610" y="110" width="195.7" height="12" rx="3" fill="#ef4444" />
+  <text class="bar-val" x="811" y="120">89.3% (14.57)</text>
+  <rect x="610" y="125" width="179.5" height="12" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="795" y="135" fill="#1d4ed8">81.9% (-18.1%)</text>
+
+  <!-- Group 2: KL(Ring 2.5 ZH): Pure 4.16 (100%), Adp 2.79 (67.1%), LoRA 2.19 (52.6%), GL 2.67 (64.1%) -->
+  <text class="pt-lbl" x="603" y="176" text-anchor="end">KL(Ring 2.5 ZH)</text>
+  <text class="note" x="603" y="188" text-anchor="end">Pure = 4.16</text>
+  <rect x="610" y="157" width="147.0" height="12" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="762" y="167">67.1% (2.79)</text>
+  <rect x="610" y="172" width="115.3" height="12" rx="3" fill="#ef4444" />
+  <text class="bar-val" x="730" y="182">52.6% (2.19)</text>
+  <rect x="610" y="187" width="140.4" height="12" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="756" y="197" fill="#1d4ed8">64.1% (-35.9%)</text>
+
+  <!-- Group 3: KL(MATH-500): Pure 0.0742 (100%), Adp 0.0657 (88.6%), LoRA 0.0611 (82.3%), GL 0.0553 (74.5%) -->
+  <text class="pt-lbl" x="603" y="238" text-anchor="end">KL(MATH-500)</text>
+  <text class="note" x="603" y="250" text-anchor="end">Pure = 0.0742</text>
+  <rect x="610" y="219" width="194.1" height="12" rx="3" fill="#f59e0b" />
+  <text class="bar-val" x="809" y="229">88.6% (0.066)</text>
+  <rect x="610" y="234" width="180.3" height="12" rx="3" fill="#ef4444" />
+  <text class="bar-val" x="795" y="244">82.3% (0.061)</text>
+  <rect x="610" y="249" width="163.2" height="12" rx="3" fill="#2563eb" />
+  <text class="bar-val" x="778" y="259" fill="#1d4ed8">74.5% (-25.5%)</text>
+
+  <!-- Granite L3 Accuracy Highlights Box -->
+  <rect x="508" y="302" width="416" height="52" rx="7" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" />
+  <text class="callout" x="520" y="320">Granite-4.0-H L3 Accuracy Highlights (vs. Pure SFT at matched LR):</text>
+  <text class="note" x="520" y="335" fill="#1e3a8a">• lr=1.5e-6: Ring-2.5 ZH Acc 20.0% → 25.2% (+5.2 pp) · Non-Math 60.99% → 61.43%</text>
+  <text class="note" x="520" y="348" fill="#1e3a8a">• lr=4.0e-6: Native Math 54.84% → 55.99% (+1.15 pp) · Multi-Tool 90.8% → 91.9%</text>
+
+  <!-- Legend B -->
+  <rect x="556" y="370" width="10" height="10" rx="2" fill="#f59e0b" />
+  <text class="legend" x="571" y="379">Adapter (4e-6)</text>
+  <rect x="676" y="370" width="10" height="10" rx="2" fill="#ef4444" />
+  <text class="legend" x="691" y="379">LoRA (r=16)</text>
+  <rect x="786" y="370" width="10" height="10" rx="2" fill="#2563eb" />
+  <text class="legend" x="801" y="379">GhostLoop (4e-6)</text>
+</svg>
