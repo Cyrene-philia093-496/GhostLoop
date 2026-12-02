@@ -1,0 +1,267 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" width="960" height="680" role="img" aria-label="GhostLoop Full-Attention Fine-Grained Performance across L1, L3, L4, and Dual-420">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; rx: 10; }
+      .title { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 10.8px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .better { font-weight: 700; fill: #047857; }
+      .better-blue { font-weight: 700; fill: #1d4ed8; }
+      .axis-lbl { font: 600 10.8px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .tick { font: 400 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3,3; }
+      .axis { stroke: #94a3b8; stroke-width: 1.2; }
+      .grp-lbl { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .val-lbl { font: 600 9.6px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e293b; paint-order: stroke; stroke: #f8fafc; stroke-width: 3.5px; stroke-linejoin: round; }
+      .val-em { font: 700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #047857; paint-order: stroke; stroke: #f8fafc; stroke-width: 3.5px; stroke-linejoin: round; }
+      .val-bl { font: 700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1d4ed8; paint-order: stroke; stroke: #f8fafc; stroke-width: 3.5px; stroke-linejoin: round; }
+      .badge-em { font: 700 9.4px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #065f46; }
+      .badge-bl { font: 700 9.4px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e40af; }
+      .legend { font: 500 10.2px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .note { font: 400 9.4px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="960" height="680" rx="12" />
+  <rect class="panel" x="16" y="16" width="458" height="316" />
+  <text class="title" x="32" y="40">A. L3 Surgical Depth Spectrum (Qwen2.5 &amp; Qwen3)</text>
+  <text class="subtitle" x="32" y="56">Ring-2 Chat Spillover % across K × R — <tspan class="better">Lower = Better (Monotonic!)</tspan></text>
+  <line class="grid" x1="62" y1="266.0" x2="454" y2="266.0" />
+  <text class="tick" x="56" y="269.5" text-anchor="end">0%</text>
+  <line class="grid" x1="62" y1="223.5" x2="454" y2="223.5" />
+  <text class="tick" x="56" y="227.0" text-anchor="end">15%</text>
+  <line class="grid" x1="62" y1="181.1" x2="454" y2="181.1" />
+  <text class="tick" x="56" y="184.6" text-anchor="end">30%</text>
+  <line class="grid" x1="62" y1="138.6" x2="454" y2="138.6" />
+  <text class="tick" x="56" y="142.1" text-anchor="end">45%</text>
+  <line class="grid" x1="62" y1="96.2" x2="454" y2="96.2" />
+  <text class="tick" x="56" y="99.7" text-anchor="end">60%</text>
+  <line class="axis" x1="62" y1="76" x2="62" y2="266" />
+  <line class="axis" x1="62" y1="266" x2="454" y2="266" />
+  <text class="axis-lbl" x="29" y="174.0" text-anchor="middle" transform="rotate(-90 29 174.0)">Ring-2 Spillover %</text>
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.4" points="96.0,175.4 161.0,136.7 226.0,126.8 291.0,121.6 356.0,115.7 421.0,100.2" />
+  <polyline fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="5,3" points="96.0,231.3 161.0,219.3 226.0,210.1 291.0,206.6 356.0,205.8 421.0,164.8" />
+  <line x1="96.0" y1="163.2" x2="96.0" y2="187.7" stroke="#2563eb" stroke-width="1.4" />
+  <circle cx="96.0" cy="175.4" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.6" />
+  <text class="val-em" x="96.0" y="158.2" text-anchor="middle">32.0%</text>
+  <rect x="91.5" y="226.8" width="9" height="9" fill="#059669" stroke="#ffffff" stroke-width="1.4" />
+  <text class="val-em" x="96.0" y="246.8" text-anchor="middle">12.3%</text>
+  <text class="grp-lbl" x="96.0" y="280" text-anchor="middle" fill="#047857">K=1, R=1</text>
+  <text class="note" x="96.0" y="292" text-anchor="middle">0.0005%</text>
+  <line x1="161.0" y1="123.7" x2="161.0" y2="149.8" stroke="#2563eb" stroke-width="1.4" />
+  <circle cx="161.0" cy="136.7" r="4.0" fill="#2563eb" stroke="#ffffff" stroke-width="1.3" />
+  <text class="val-lbl" x="161.0" y="118.7" text-anchor="middle" fill="#2563eb">45.7%</text>
+  <rect x="157.5" y="215.8" width="7" height="7" fill="#0f766e" stroke="#ffffff" stroke-width="1.1" />
+  <text class="val-lbl" x="161.0" y="233.8" text-anchor="middle" fill="#0f766e">16.5%</text>
+  <text class="grp-lbl" x="161.0" y="280" text-anchor="middle">K=1, R=3</text>
+  <text class="note" x="161.0" y="292" text-anchor="middle">0.0015%</text>
+  <line x1="226.0" y1="118.1" x2="226.0" y2="135.6" stroke="#2563eb" stroke-width="1.4" />
+  <circle cx="226.0" cy="126.8" r="4.0" fill="#2563eb" stroke="#ffffff" stroke-width="1.3" />
+  <text class="val-lbl" x="226.0" y="113.1" text-anchor="middle" fill="#2563eb">49.2%</text>
+  <rect x="222.5" y="206.6" width="7" height="7" fill="#0f766e" stroke="#ffffff" stroke-width="1.1" />
+  <text class="val-lbl" x="226.0" y="224.6" text-anchor="middle" fill="#0f766e">19.8%</text>
+  <text class="grp-lbl" x="226.0" y="280" text-anchor="middle">K=2, R=3</text>
+  <text class="note" x="226.0" y="292" text-anchor="middle">0.0027%</text>
+  <line x1="291.0" y1="114.9" x2="291.0" y2="128.4" stroke="#2563eb" stroke-width="1.4" />
+  <circle cx="291.0" cy="121.6" r="4.0" fill="#2563eb" stroke="#ffffff" stroke-width="1.3" />
+  <text class="val-lbl" x="291.0" y="109.9" text-anchor="middle" fill="#2563eb">51.0%</text>
+  <rect x="287.5" y="203.1" width="7" height="7" fill="#0f766e" stroke="#ffffff" stroke-width="1.1" />
+  <text class="val-lbl" x="291.0" y="221.1" text-anchor="middle" fill="#0f766e">21.0%</text>
+  <text class="grp-lbl" x="291.0" y="280" text-anchor="middle">K=8, R=3</text>
+  <text class="note" x="291.0" y="292" text-anchor="middle">0.0099%</text>
+  <line x1="356.0" y1="108.3" x2="356.0" y2="123.2" stroke="#2563eb" stroke-width="1.4" />
+  <circle cx="356.0" cy="115.7" r="4.0" fill="#2563eb" stroke="#ffffff" stroke-width="1.3" />
+  <text class="val-lbl" x="356.0" y="103.3" text-anchor="middle" fill="#2563eb">53.1%</text>
+  <rect x="352.5" y="202.3" width="7" height="7" fill="#0f766e" stroke="#ffffff" stroke-width="1.1" />
+  <text class="val-lbl" x="356.0" y="220.3" text-anchor="middle" fill="#0f766e">21.3%</text>
+  <text class="grp-lbl" x="356.0" y="280" text-anchor="middle">K=28, R=3</text>
+  <text class="note" x="356.0" y="292" text-anchor="middle">0.0345%</text>
+  <line x1="421.0" y1="96.2" x2="421.0" y2="104.2" stroke="#2563eb" stroke-width="1.4" />
+  <circle cx="421.0" cy="100.2" r="4.0" fill="#64748b" stroke="#ffffff" stroke-width="1.3" />
+  <text class="val-lbl" x="421.0" y="91.2" text-anchor="middle" fill="#64748b">58.6%</text>
+  <rect x="417.5" y="161.3" width="7" height="7" fill="#64748b" stroke="#ffffff" stroke-width="1.1" />
+  <text class="val-lbl" x="421.0" y="157.3" text-anchor="middle" fill="#64748b">35.8%</text>
+  <text class="grp-lbl" x="421.0" y="280" text-anchor="middle">Pure</text>
+  <text class="note" x="421.0" y="292" text-anchor="middle">0% aux</text>
+  <circle cx="74" cy="74" r="3.8" fill="#2563eb" />
+  <text class="legend" x="82" y="77.5">Qwen2.5-1.5B (lr=3e-6, n=3 ± SD)</text>
+  <rect x="258" y="70.5" width="7" height="7" fill="#0f766e" />
+  <text class="legend" x="269" y="77.5">Qwen3-1.7B (lr=1.5e-6, s42)</text>
+  <rect x="32" y="302" width="426" height="22" rx="5" fill="#d1fae5" />
+  <text class="badge-em" x="245" y="316.5" text-anchor="middle">K=1,R=1 vs. K=8,R=3: -19.0pp (p=0.0069) · vs. Pure: -26.6pp (p=0.015)</text>
+  <rect class="panel" x="486" y="16" width="458" height="316" />
+  <text class="title" x="502" y="40">B. L1 &amp; L3 Surgical Spillover Across LRs</text>
+  <text class="subtitle" x="502" y="56">Unintended Format / Tool Trigger % — <tspan class="better">Lower = Better (--preset surgical)</tspan></text>
+  <rect x="524" y="69" width="10" height="8" rx="2" fill="#64748b" />
+  <text class="legend" x="538" y="76.5">Pure SFT</text>
+  <rect x="612" y="69" width="10" height="8" rx="2" fill="#2563eb" />
+  <text class="legend" x="626" y="76.5">GhostLoop K=8, R=3</text>
+  <rect x="752" y="69" width="10" height="8" rx="2" fill="#059669" />
+  <text class="legend" x="766" y="76.5" font-weight="700" fill="#047857">GhostLoop K=1, R=1</text>
+  <line class="grid" x1="626.0" y1="86" x2="626.0" y2="282" />
+  <text class="tick" x="626.0" y="295" text-anchor="middle">0%</text>
+  <line class="grid" x1="687.5" y1="86" x2="687.5" y2="282" />
+  <text class="tick" x="687.5" y="295" text-anchor="middle">25%</text>
+  <line class="grid" x1="749.0" y1="86" x2="749.0" y2="282" />
+  <text class="tick" x="749.0" y="295" text-anchor="middle">50%</text>
+  <line class="grid" x1="810.5" y1="86" x2="810.5" y2="282" />
+  <text class="tick" x="810.5" y="295" text-anchor="middle">75%</text>
+  <line class="grid" x1="872.0" y1="86" x2="872.0" y2="282" />
+  <text class="tick" x="872.0" y="295" text-anchor="middle">100%</text>
+  <line class="axis" x1="626" y1="86" x2="626" y2="282" />
+  <text class="grp-lbl" x="618" y="108" text-anchor="end">L1 Format 2.5e-6</text>
+  <text class="note" x="618" y="120" text-anchor="end">ZH JSON Spillover</text>
+  <rect x="626" y="94.0" width="101.4" height="10.0" rx="2" fill="#64748b" />
+  <text class="val-lbl" x="731.4" y="102.5" fill="#64748b">41.2%</text>
+  <rect x="626" y="106.0" width="64.9" height="10.0" rx="2" fill="#2563eb" />
+  <text class="val-lbl" x="694.9" y="114.5" fill="#2563eb">26.4%</text>
+  <rect x="626" y="118.0" width="21.6" height="10.0" rx="2" fill="#059669" />
+  <text class="val-em" x="651.6" y="126.5">8.8% (3.0× vs K8)</text>
+  <text class="grp-lbl" x="618" y="156" text-anchor="end">L1 Format 5e-6</text>
+  <text class="note" x="618" y="168" text-anchor="end">ZH JSON Spillover</text>
+  <rect x="626" y="142.0" width="228.3" height="10.0" rx="2" fill="#64748b" />
+  <text class="val-lbl" x="858.3" y="150.5" fill="#64748b">92.8%</text>
+  <rect x="626" y="154.0" width="164.3" height="10.0" rx="2" fill="#2563eb" />
+  <text class="val-lbl" x="794.3" y="162.5" fill="#2563eb">66.8%</text>
+  <rect x="626" y="166.0" width="114.1" height="10.0" rx="2" fill="#059669" />
+  <text class="val-em" x="744.1" y="174.5">46.4% (Strict 91% #1)</text>
+  <text class="grp-lbl" x="618" y="204" text-anchor="end">L3 Tool 1.5e-6</text>
+  <text class="note" x="618" y="216" text-anchor="end">R2 EN Chat FP</text>
+  <rect x="626" y="190.0" width="9.8" height="10.0" rx="2" fill="#64748b" />
+  <text class="val-lbl" x="639.8" y="198.5" fill="#64748b">4.0%</text>
+  <rect x="626" y="202.0" width="2.5" height="10.0" rx="2" fill="#2563eb" />
+  <text class="val-lbl" x="632.5" y="210.5" fill="#2563eb">0.5%</text>
+  <rect x="626" y="214.0" width="2.5" height="10.0" rx="2" fill="#059669" />
+  <text class="val-em" x="632.5" y="222.5">0.0% (0/400 leak!)</text>
+  <text class="grp-lbl" x="618" y="252" text-anchor="end">L3 Tool 5e-6</text>
+  <text class="note" x="618" y="264" text-anchor="end">R2.5 ZH Chat FP</text>
+  <rect x="626" y="238.0" width="154.5" height="10.0" rx="2" fill="#64748b" />
+  <text class="val-lbl" x="784.5" y="246.5" fill="#64748b">62.8%</text>
+  <rect x="626" y="250.0" width="15.7" height="10.0" rx="2" fill="#2563eb" />
+  <text class="val-lbl" x="645.7" y="258.5" fill="#2563eb">6.4%</text>
+  <rect x="626" y="262.0" width="2.5" height="10.0" rx="2" fill="#059669" />
+  <text class="val-em" x="632.5" y="270.5">0.4% (157× vs Pure!)</text>
+  <rect x="502" y="302" width="426" height="22" rx="5" fill="#d1fae5" />
+  <text class="badge-em" x="715" y="316.5" text-anchor="middle">K=1,R=1: 7,680 aux params (+14.7% train time) · NonMath 73.7–74.0%</text>
+  <rect class="panel" x="16" y="346" width="458" height="318" />
+  <text class="title" x="32" y="370">C. L4 Zero-Replay Continual SFT (Skill-A Survival)</text>
+  <text class="subtitle" x="32" y="386">GSM8K Accuracy (%) after Skill-B RPC2 — <tspan class="better">Higher = Better (Zero Replay)</tspan></text>
+  <line class="grid" x1="62" y1="562.5" x2="454" y2="562.5" />
+  <text class="tick" x="56" y="566.0" text-anchor="end">48%</text>
+  <line class="grid" x1="62" y1="511.5" x2="454" y2="511.5" />
+  <text class="tick" x="56" y="515.0" text-anchor="end">52%</text>
+  <line class="grid" x1="62" y1="460.5" x2="454" y2="460.5" />
+  <text class="tick" x="56" y="464.0" text-anchor="end">56%</text>
+  <line class="grid" x1="62" y1="422.2" x2="454" y2="422.2" />
+  <text class="tick" x="56" y="425.7" text-anchor="end">59%</text>
+  <line class="axis" x1="62" y1="408" x2="62" y2="588" />
+  <line class="axis" x1="62" y1="588" x2="454" y2="588" />
+  <text class="axis-lbl" x="29" y="500.0" text-anchor="middle" transform="rotate(-90 29 500.0)">Skill-A GSM8K Acc %</text>
+  <line x1="62" y1="440.8" x2="454" y2="440.8" stroke="#059669" stroke-width="1.3" stroke-dasharray="5,3" />
+  <text class="badge-em" x="234" y="435.8" text-anchor="start">Stage-A Start: 57.54%</text>
+  <line x1="216" y1="426" x2="216" y2="588" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,3" />
+  <rect x="78.0" y="441.7" width="36" height="146.3" rx="3" fill="#64748b" />
+  <text class="val-lbl" x="96.0" y="437.7" text-anchor="middle">57.47</text>
+  <text class="tick" x="96.0" y="600" text-anchor="middle" fill="#64748b" font-weight="600">Pure</text>
+  <rect x="122.0" y="459.2" width="36" height="128.8" rx="3" fill="#2563eb" />
+  <text class="val-bl" x="140.0" y="455.2" text-anchor="middle">56.10</text>
+  <text class="tick" x="140.0" y="600" text-anchor="middle" fill="#2563eb" font-weight="600">K8R3</text>
+  <rect x="166.0" y="436.9" width="36" height="151.1" rx="3" fill="#059669" />
+  <text class="val-em" x="184.0" y="432.9" text-anchor="middle">57.85</text>
+  <text class="tick" x="184.0" y="600" text-anchor="middle" fill="#059669" font-weight="600">K1R1</text>
+  <text class="grp-lbl" x="140.0" y="614" text-anchor="middle">lr=3e-6 (s42)</text>
+  <text class="note" x="140.0" y="626" text-anchor="middle">K1R1 &gt; Start · KL_M5=0.117</text>
+  <rect x="236.0" y="539.4" width="44" height="48.6" rx="3" fill="#64748b" />
+  <line x1="258.0" y1="506.6" x2="258.0" y2="572.2" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="254.5" y1="506.6" x2="261.5" y2="506.6" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="254.5" y1="572.2" x2="261.5" y2="572.2" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-lbl" x="258.0" y="503.8" text-anchor="middle">49.81</text>
+  <text class="tick" x="258.0" y="600" text-anchor="middle" fill="#64748b" font-weight="600">Pure</text>
+  <rect x="289.0" y="486.2" width="44" height="101.8" rx="3" fill="#2563eb" />
+  <line x1="311.0" y1="477.8" x2="311.0" y2="494.6" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="307.5" y1="477.8" x2="314.5" y2="477.8" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="307.5" y1="494.6" x2="314.5" y2="494.6" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-bl" x="311.0" y="475.0" text-anchor="middle">53.98</text>
+  <text class="tick" x="311.0" y="600" text-anchor="middle" fill="#2563eb" font-weight="600">K8R3</text>
+  <rect x="342.0" y="463.9" width="44" height="124.1" rx="3" fill="#0d9488" />
+  <line x1="364.0" y1="452.7" x2="364.0" y2="475.1" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="360.5" y1="452.7" x2="367.5" y2="452.7" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="360.5" y1="475.1" x2="367.5" y2="475.1" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-lbl" x="364.0" y="449.9" text-anchor="middle">55.73</text>
+  <text class="tick" x="364.0" y="600" text-anchor="middle" fill="#0d9488" font-weight="600">K1R3</text>
+  <rect x="395.0" y="456.9" width="44" height="131.1" rx="3" fill="#059669" />
+  <line x1="417.0" y1="454.1" x2="417.0" y2="459.7" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="413.5" y1="454.1" x2="420.5" y2="454.1" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="413.5" y1="459.7" x2="420.5" y2="459.7" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-em" x="417.0" y="451.3" text-anchor="middle">56.28</text>
+  <text class="tick" x="417.0" y="600" text-anchor="middle" fill="#059669" font-weight="600">K1R1</text>
+  <text class="grp-lbl" x="337.5" y="614" text-anchor="middle">lr=5e-6 (n=3 ± SD)</text>
+  <text class="note" x="337.5" y="626" text-anchor="middle">vs K8: +2.30pp (p=0.037) · KL_ZH -75%</text>
+  <rect x="32" y="634" width="426" height="22" rx="5" fill="#d1fae5" />
+  <text class="badge-em" x="245" y="648.5" text-anchor="middle">2-stage K1R1→K1R1: 101.4% retention · Reset default · LoRA: 24.0%</text>
+  <rect class="panel" x="486" y="346" width="458" height="318" />
+  <text class="title" x="502" y="370">D. Task-Type Split: Reasoning Reverses to K=8, R=3</text>
+  <text class="subtitle" x="502" y="386">Dual-420 OOD Math 4-Bench Avg (%) — <tspan class="better-blue">K=8, R=3 Wins 8/8 Seeds!</tspan></text>
+  <rect x="536" y="397" width="10" height="8" rx="2" fill="#64748b" />
+  <text class="legend" x="550" y="404.5">Pure</text>
+  <rect x="598" y="397" width="10" height="8" rx="2" fill="#059669" />
+  <text class="legend" x="612" y="404.5">K=1, R=1 (25% abs)</text>
+  <rect x="738" y="397" width="10" height="8" rx="2" fill="#2563eb" />
+  <text class="legend" x="752" y="404.5" font-weight="700" fill="#1d4ed8">K=8, R=3 (53% abs)</text>
+  <line class="grid" x1="532" y1="579.1" x2="928" y2="579.1" />
+  <text class="tick" x="526" y="582.6" text-anchor="end">46%</text>
+  <line class="grid" x1="532" y1="543.7" x2="928" y2="543.7" />
+  <text class="tick" x="526" y="547.2" text-anchor="end">50%</text>
+  <line class="grid" x1="532" y1="508.2" x2="928" y2="508.2" />
+  <text class="tick" x="526" y="511.7" text-anchor="end">54%</text>
+  <line class="grid" x1="532" y1="472.8" x2="928" y2="472.8" />
+  <text class="tick" x="526" y="476.3" text-anchor="end">58%</text>
+  <line class="grid" x1="532" y1="437.3" x2="928" y2="437.3" />
+  <text class="tick" x="526" y="440.8" text-anchor="end">62%</text>
+  <line class="axis" x1="532" y1="420" x2="532" y2="588" />
+  <line class="axis" x1="532" y1="588" x2="928" y2="588" />
+  <text class="axis-lbl" x="499" y="506.0" text-anchor="middle" transform="rotate(-90 499 506.0)">OOD Math 4-Bench %</text>
+  <rect x="554.0" y="555.9" width="30" height="32.1" rx="3" fill="#64748b" />
+  <line x1="569.0" y1="547.8" x2="569.0" y2="564.0" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="566.0" y1="547.8" x2="572.0" y2="547.8" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="566.0" y1="564.0" x2="572.0" y2="564.0" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-lbl" x="569.0" y="543.3" text-anchor="middle">48.6</text>
+  <rect x="589.0" y="562.5" width="30" height="25.5" rx="3" fill="#059669" />
+  <line x1="604.0" y1="551.8" x2="604.0" y2="573.1" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="601.0" y1="551.8" x2="607.0" y2="551.8" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="601.0" y1="573.1" x2="607.0" y2="573.1" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-em" x="604.0" y="547.3" text-anchor="middle">47.9</text>
+  <rect x="624.0" y="545.2" width="30" height="42.8" rx="3" fill="#2563eb" />
+  <line x1="639.0" y1="537.6" x2="639.0" y2="552.8" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="636.0" y1="537.6" x2="642.0" y2="537.6" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="636.0" y1="552.8" x2="642.0" y2="552.8" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-bl" x="639.0" y="533.1" text-anchor="middle">49.8</text>
+  <text class="grp-lbl" x="604.0" y="603" text-anchor="middle">Qwen2.5-Inst (n=5)</text>
+  <text class="badge-bl" x="604.0" y="617" text-anchor="middle">5/5 vs K1 (p=0.023)</text>
+  <rect x="686.0" y="548.8" width="30" height="39.2" rx="3" fill="#64748b" />
+  <line x1="701.0" y1="534.4" x2="701.0" y2="563.3" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="698.0" y1="534.4" x2="704.0" y2="534.4" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="698.0" y1="563.3" x2="704.0" y2="563.3" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-lbl" x="701.0" y="529.9" text-anchor="middle">49.4</text>
+  <rect x="721.0" y="556.5" width="30" height="31.5" rx="3" fill="#059669" />
+  <line x1="736.0" y1="544.4" x2="736.0" y2="568.7" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="733.0" y1="544.4" x2="739.0" y2="544.4" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="733.0" y1="568.7" x2="739.0" y2="568.7" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-em" x="736.0" y="539.9" text-anchor="middle">48.6</text>
+  <rect x="756.0" y="542.5" width="30" height="45.5" rx="3" fill="#2563eb" />
+  <line x1="771.0" y1="535.2" x2="771.0" y2="549.9" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="768.0" y1="535.2" x2="774.0" y2="535.2" stroke="#0f172a" stroke-width="1.3" />
+  <line x1="768.0" y1="549.9" x2="774.0" y2="549.9" stroke="#0f172a" stroke-width="1.3" />
+  <text class="val-bl" x="771.0" y="530.7" text-anchor="middle">50.1</text>
+  <text class="grp-lbl" x="736.0" y="603" text-anchor="middle">Qwen2.5 Pool (n=8)</text>
+  <text class="badge-bl" x="736.0" y="617" text-anchor="middle">8/8 vs K1 (p=0.0044)</text>
+  <rect x="818.0" y="448.8" width="30" height="139.2" rx="3" fill="#64748b" />
+  <text class="val-lbl" x="833.0" y="444.3" text-anchor="middle">60.7</text>
+  <rect x="853.0" y="458.4" width="30" height="129.6" rx="3" fill="#059669" />
+  <text class="val-em" x="868.0" y="453.9" text-anchor="middle">59.6</text>
+  <rect x="888.0" y="449.9" width="30" height="138.1" rx="3" fill="#2563eb" />
+  <text class="val-bl" x="903.0" y="445.4" text-anchor="middle">60.6</text>
+  <text class="grp-lbl" x="868.0" y="603" text-anchor="middle">Qwen3-1.7B (s42)</text>
+  <text class="badge-bl" x="868.0" y="617" text-anchor="middle">GSM +2.4pp · KL -5%</text>
+  <rect x="502" y="634" width="426" height="22" rx="5" fill="#dbeafe" />
+  <text class="badge-bl" x="715" y="648.5" text-anchor="middle">Step-80: L3/L4 K1R1 absorbs 65–68% (dH&lt;0) vs Dual-420 25.4% (dH=+0.25)</text>
+</svg>

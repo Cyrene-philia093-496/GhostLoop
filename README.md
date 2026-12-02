@@ -92,7 +92,7 @@ Full-attention models (`Qwen2.5-1.5B`, `Qwen3-1.7B`) have no fixed-state depth b
 - **High-Shock Multi-Step Algorithmic Reasoning (`Dual-420`)**: Novelty lives inside multi-hop hidden computation. **`K=8, R=3` (`--preset reasoning`)** anchors `L20..L27` drift (`-12.5%` to `-14.2%` vs. `Pure`, `t = -13.71, p = 0.00016` vs. `Adapter`) and outperforms `K=1, R=1` on **`8/8` Qwen2.5 seeds** (`p = 0.0044`) and `Qwen3-1.7B`.
 
 <p align="center">
-  <img src="./docs/assets/surgical_pareto_l3.svg" alt="GhostLoop L3 Surgical Tool-Calling Pareto Frontier and L4 Zero-Replay Continual SFT Retention" width="960">
+  <img src="./docs/assets/full_attn_finegrained.svg" alt="GhostLoop Full-Attention Fine-Grained Performance across L1 Pure-Format, L3 Tool-Calling, L4 Zero-Replay Continual SFT, and Dual-420 Reasoning" width="960">
 </p>
 
 #### A. L3 Surgical Tool-Calling & 4-Ring Concentric Granularity (Zero Negative Replay)

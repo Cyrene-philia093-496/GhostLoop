@@ -92,7 +92,7 @@ flowchart LR
 - **高冲击多步算法推理（`Dual-420`）**：新能力深嵌在中间隐藏态多跳计算里，需要 **`K=8, R=3`（`--preset reasoning`）** 产生深度尾层锚定（`L20..L27` 漂移比 `Pure` 低 `12.5%–14.2%`，5/5 种子显著低于浅层 `Adapter`，`t = -13.71, p = 0.00016`），在 **`8/8` Qwen2.5 种子**（$p = 0.0044$）与 `Qwen3-1.7B` 上全面胜过 `K=1, R=1`。
 
 <p align="center">
-  <img src="./docs/assets/surgical_pareto_l3.svg" alt="GhostLoop L3 外科手术式工具调用帕累托前沿与 L4 零回放连续微调留存对比" width="960">
+  <img src="./docs/assets/full_attn_finegrained.svg" alt="GhostLoop 全注意力架构细粒度表现：L3 深度谱、L1/L3 跨学习率溢出、L4 零回放连续留存与 Dual-420 任务分化" width="960">
 </p>
 
 #### A. L3 非数学真实场景：工具调用四层同心颗粒度隔离（零负样本回放）
