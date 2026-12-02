@@ -129,8 +129,10 @@ def eval_mc_suite(model, tok, data: dict[str, list[dict]], batch_size: int = 32,
             enc = tok(prompts, add_special_tokens=False, return_tensors='pt', padding=True, truncation=True, max_length=512).to('cuda')
             with torch.autocast('cuda', dtype=torch.bfloat16):
                 if is_q35:
-                    out = model(input_ids=enc.input_ids, attention_mask=enc.attention_mask, use_cache=False)
-                    last_lg = out.logits[:, -1, :]
+                    base = model.model.language_model if hasattr(model.model, 'language_model') else model.model
+                    pos = enc.attention_mask.cumsum(-1).sub(1).masked_fill(enc.attention_mask == 0, 0)
+                    out = base(input_ids=enc.input_ids, attention_mask=enc.attention_mask, position_ids=pos, use_cache=False)
+                    last_lg = model.lm_head(out.last_hidden_state[:, -1, :])
                 else:
                     out = model(input_ids=enc.input_ids, attention_mask=enc.attention_mask, use_cache=False, logits_to_keep=1)
                     last_lg = out.logits[:, -1, :]

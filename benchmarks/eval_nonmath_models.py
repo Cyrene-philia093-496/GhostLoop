@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from benchmarks.eval_nonmath_degradation import build_or_load_nonmath_cache, eval_mc_suite
-from ghostloop.scaffolding import patch_granite_mamba2_einsum
+from ghostloop.scaffolding import load_hf_model, patch_granite_mamba2_einsum
 
 
 def main() -> None:
@@ -40,11 +40,12 @@ def main() -> None:
         tok = AutoTokenizer.from_pretrained(mpath, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'), padding_side='left')
         if tok.pad_token_id is None:
             tok.pad_token = tok.eos_token
-        model = AutoModelForCausalLM.from_pretrained(
-            mpath, dtype=torch.bfloat16, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'), attn_implementation='sdpa',
+        model = load_hf_model(
+            mpath, dtype=torch.bfloat16, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'),
         ).eval().requires_grad_(False).to('cuda')
         patch_granite_mamba2_einsum(model, chunk_size=64)
-        r = eval_mc_suite(model, tok, data, batch_size=z.batch_size, is_q35=False)
+        is_q35 = getattr(model.config, 'model_type', '') == 'qwen3_5'
+        r = eval_mc_suite(model, tok, data, batch_size=z.batch_size, is_q35=is_q35)
         results.append(dict(name=name, path=mpath) | r)
         print(
             f'  [{name:22s}] ARC-C={r["arc_c"]["acc"]:5.2f}% | MMLU-NM={r["mmlu_nonmath"]["acc"]:5.2f}% '

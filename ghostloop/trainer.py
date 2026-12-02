@@ -21,7 +21,7 @@ import sys
 import time
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoTokenizer
 
 HERE = Path(__file__).resolve().parent.parent
 if str(HERE) not in sys.path:
@@ -30,11 +30,16 @@ if str(HERE) not in sys.path:
 from ghostloop.scaffolding import (
     GhostLoopModule,
     ZeroInitShallowAdapter,
+    _get_text_backbone,
+    _get_text_config,
     chunked_dual_exit_loss,
     chunked_selected_ce,
+    diagnose_step80_absorption,
     forward_ghostloop_train,
     forward_standard_train,
+    load_hf_model,
     patch_granite_mamba2_einsum,
+    resolve_ghostloop_preset,
 )
 
 
@@ -95,6 +100,12 @@ def collate_batch(items: list[tuple[list[int], list[int]]], pad_id: int, device:
         ids[i, pad_l:] = torch.tensor(seq, dtype=torch.long)
         mask[i, pad_l:] = 1
         labels[i, pad_l:] = torch.tensor(lab, dtype=torch.long)
+    if device.startswith('cuda'):
+        return (
+            ids.pin_memory().to(device, non_blocking=True),
+            mask.pin_memory().to(device, non_blocking=True),
+            labels.pin_memory().to(device, non_blocking=True),
+        )
     return ids.to(device), mask.to(device), labels.to(device)
 
 
@@ -195,10 +206,21 @@ def main() -> None:
                     help='Optional winner-only KL distillation weight (default 0.0 for clean symmetric CE).')
     ap.add_argument('--lose-loop-weight', type=float, default=0.15,
                     help='Optional losing-token feedback weight (only used if --winner-gate is enabled).')
-    ap.add_argument('--tail-layers', type=int, default=8)
+    ap.add_argument('--preset', choices=['none', 'auto', 'surgical', 'reasoning', 'hybrid_full'], default='none',
+                    help=(
+                        'v0.2 Architecture x Task-Type preset for (tail_layers, max_extra_passes): '
+                        'none (v0.1 default K=8,R=3) | '
+                        'surgical (Full-Attn K=1,R=1 GhostLoop-Micro; Hybrid K=N,R=3) | '
+                        'reasoning (Full-Attn K=8,R=3; Hybrid K=2-attn-blocks,R=3) | '
+                        'hybrid_full (K=N,R=3 for OOD surge) | '
+                        'auto (Full-Attn K=1,R=1 + Step-80 deep-reasoning guard; Hybrid K=2-attn-blocks,R=3).'
+                    ))
+    ap.add_argument('--tail-layers', type=int, default=None,
+                    help='Number of shared tail layers K (overrides --preset; defaults to 8 when --preset none).')
     ap.add_argument('--loop-start', type=int, default=None,
                     help='Optional loop block start layer index (default None = last `tail-layers`, e.g. 12 for MidLoop ablation).')
-    ap.add_argument('--max-extra-passes', type=int, default=3)
+    ap.add_argument('--max-extra-passes', type=int, default=None,
+                    help='Max extra refinement passes R (overrides --preset; defaults to 3 when --preset none).')
     ap.add_argument('--tau-h', type=float, default=0.15)
     ap.add_argument('--adaptive-topk', action='store_true',
                     help='Threshold-free adaptive Top-k annealing all the way to the end (optional ablation).')
@@ -215,6 +237,18 @@ def main() -> None:
                     help='Enable experimental asymmetric winner-gated loss (default False: clean symmetric Multi-Exit).')
     ap.add_argument('--local-files-only', action='store_true',
                     help='Load model/tokenizer strictly from local cache without network access.')
+    ap.add_argument('--force-loop-ckpt', action='store_true',
+                    help='Force gradient checkpointing inside compacted GhostLoop passes (saves VRAM on <=24GB GPUs).')
+    ap.add_argument('--init-aux-ckpt', type=Path, default=None,
+                    help='Optional previous-stage `aux_scaffolding.pt` checkpoint for scaffolding reuse experiments.')
+    ap.add_argument('--init-aux-mode',
+                    choices=['full', 'zero_gate', 'sync_norm', 'damped', 'damped_sync_norm', 'pass_embed_only', 'gate_only_sync_norm'],
+                    default='full',
+                    help='How to load `--init-aux-ckpt`: full | zero_gate | sync_norm | damped | damped_sync_norm | pass_embed_only | gate_only_sync_norm.')
+    ap.add_argument('--init-aux-gate-scale', type=float, default=0.25,
+                    help='Gate/pass_embed damping multiplier when `--init-aux-mode damped`.')
+    ap.add_argument('--freeze-aux', action='store_true',
+                    help='Freeze auxiliary scaffolding weights throughout training (forces freeze_steps=0).')
     ap.add_argument('--max-len', type=int, default=576)
     ap.add_argument('--seed', type=int, default=42)
     z = ap.parse_args()
@@ -234,6 +268,7 @@ def main() -> None:
         raise ValueError(f'--batch-size must be >= 1, got {z.batch_size}')
 
     torch.backends.cuda.matmul.allow_tf32 = True
+    torch.set_float32_matmul_precision('high')
     torch.manual_seed(z.seed)
     random.seed(z.seed)
     z.out.mkdir(parents=True, exist_ok=True)
@@ -256,19 +291,48 @@ def main() -> None:
         )
         z.batch_size = len(tr_enc)
 
-    model = AutoModelForCausalLM.from_pretrained(
-        z.model, dtype=torch.bfloat16, local_files_only=local_only, attn_implementation='sdpa',
-    )
+    model = load_hf_model(z.model, dtype=torch.bfloat16, local_files_only=local_only)
     if z.mode != 'lora':
-        for p in model.parameters():
-            p.data = p.data.float()
-            p.requires_grad_(True)
+        if hasattr(model, 'model') and hasattr(model.model, 'visual'):
+            for p in model.parameters():
+                p.requires_grad_(False)
+            text_bb = _get_text_backbone(model)
+            for p in text_bb.parameters():
+                p.data = p.data.float()
+                p.requires_grad_(True)
+            for p in model.lm_head.parameters():
+                p.data = p.data.float()
+                p.requires_grad_(True)
+        else:
+            for p in model.parameters():
+                p.data = p.data.float()
+                p.requires_grad_(True)
     model = model.to('cuda')
     n_patched = patch_granite_mamba2_einsum(model, chunk_size=64)
     if n_patched > 0:
         print(f'[ghostloop] Patched {n_patched} Granite Mamba-2 layers with exact Tensor-Core einsum SSD (chunk_size=64)', flush=True)
 
-    hidden_size = int(model.config.hidden_size)
+    text_cfg = _get_text_config(model)
+    hidden_size = int(text_cfg.hidden_size)
+    preset_info = resolve_ghostloop_preset(
+        model,
+        preset=z.preset,
+        tail_layers=z.tail_layers,
+        max_extra_passes=z.max_extra_passes,
+    )
+    arch_info = preset_info['arch']
+    z.tail_layers = preset_info['tail_layers']
+    z.max_extra_passes = preset_info['max_extra_passes']
+    if z.mode in ('ghostloop', 'adapter'):
+        ov_s = ' [explicit K/R override]' if preset_info['overridden'] else ''
+        print(
+            f'[ghostloop:arch] {arch_info["hybrid_kind"]} '
+            f'(N={arch_info["n_layers"]}, linear={100*arch_info["linear_ratio"]:.0f}%, '
+            f'full_attn={arch_info["n_full_attn"]}) -> '
+            f'preset={preset_info["preset"]} => K={z.tail_layers}, R={z.max_extra_passes}{ov_s} | '
+            f'{preset_info["rationale"]}',
+            flush=True,
+        )
     aux_mod = None
     lora_targets_used: list[str] | None = None
     if z.mode == 'lora':
@@ -302,6 +366,45 @@ def main() -> None:
             loop_start=z.loop_start,
             device='cuda',
         )
+        if z.init_aux_ckpt is not None:
+            prev_sd = torch.load(str(z.init_aux_ckpt), map_location='cpu', weights_only=True)
+            cur_sd = aux_mod.state_dict()
+            gate_keys = {'pass_embed', 'attn_gate', 'mlp_gate'}
+            norm_keys = {'in_norm_weight', 'post_norm_weight'}
+            with torch.no_grad():
+                for k, v in prev_sd.items():
+                    if k not in cur_sd:
+                        continue
+                    if cur_sd[k].shape != v.shape:
+                        raise ValueError(
+                            f'Incompatible `--init-aux-ckpt` shape for {k}: ckpt {tuple(v.shape)} vs current {tuple(cur_sd[k].shape)}'
+                        )
+                    if z.init_aux_mode == 'full':
+                        cur_sd[k].copy_(v.to(cur_sd[k].device, dtype=cur_sd[k].dtype))
+                    elif z.init_aux_mode == 'zero_gate' and k in norm_keys:
+                        cur_sd[k].copy_(v.to(cur_sd[k].device, dtype=cur_sd[k].dtype))
+                    elif z.init_aux_mode == 'sync_norm' and k in gate_keys:
+                        cur_sd[k].copy_(v.to(cur_sd[k].device, dtype=cur_sd[k].dtype))
+                    elif z.init_aux_mode == 'damped':
+                        t_v = v.to(cur_sd[k].device, dtype=cur_sd[k].dtype)
+                        if k in gate_keys:
+                            t_v = t_v * float(z.init_aux_gate_scale)
+                        cur_sd[k].copy_(t_v)
+                    elif z.init_aux_mode == 'damped_sync_norm' and k in gate_keys:
+                        t_v = v.to(cur_sd[k].device, dtype=cur_sd[k].dtype) * float(z.init_aux_gate_scale)
+                        cur_sd[k].copy_(t_v)
+                    elif z.init_aux_mode == 'pass_embed_only' and k == 'pass_embed':
+                        cur_sd[k].copy_(v.to(cur_sd[k].device, dtype=cur_sd[k].dtype))
+                    elif z.init_aux_mode == 'gate_only_sync_norm' and k in {'attn_gate', 'mlp_gate'}:
+                        cur_sd[k].copy_(v.to(cur_sd[k].device, dtype=cur_sd[k].dtype))
+            print(
+                f'[ghostloop] Loaded aux scaffolding from {z.init_aux_ckpt} '
+                f'(mode={z.init_aux_mode}, gate_scale={z.init_aux_gate_scale}, freeze_aux={z.freeze_aux})',
+                flush=True,
+            )
+        if z.freeze_aux:
+            for p in aux_mod.parameters():
+                p.requires_grad_(False)
     elif z.mode == 'adapter':
         # Match GhostLoopModule param budget: (max_extra * tail * 4 + max_extra) * D
         # Adapter params = 2 * D * r + 3 * D + r -> solve for exact matched rank r
@@ -314,8 +417,11 @@ def main() -> None:
     aux_params = sum(p.numel() for p in aux_mod.parameters()) if aux_mod is not None else (
         sum(p.numel() for p in trainable_bb_params) if z.mode == 'lora' else 0
     )
-    bb_params = sum(p.numel() for p in core_model.parameters())
-    freeze_steps = 0 if z.mode in ('pure', 'lora') else z.freeze_steps
+    if hasattr(core_model, 'model') and hasattr(core_model.model, 'language_model'):
+        bb_params = sum(p.numel() for p in core_model.model.language_model.parameters())
+    else:
+        bb_params = sum(p.numel() for p in core_model.parameters())
+    freeze_steps = 0 if (z.mode in ('pure', 'lora') or z.freeze_aux) else z.freeze_steps
     steps_per_epoch = max(1, len(tr_enc) // z.batch_size)
     unfrozen_steps = max(1, int(round(steps_per_epoch * z.epochs)))
     total_steps = freeze_steps + unfrozen_steps
@@ -324,10 +430,16 @@ def main() -> None:
     if z.mode == 'ghostloop' and aux_mod is not None:
         ls = aux_mod.loop_start
         le = ls + aux_mod.tail_layers - 1
-        recipe = 'tailloop_v1' if (not full_context and not rms_scale and not detach_loop_lm and z.dismantle_start >= 1.0 and not winner_gate) else 'custom'
+        if not full_context and not rms_scale and not detach_loop_lm and z.dismantle_start >= 1.0 and not winner_gate:
+            recipe = 'ghostloop_micro' if (z.tail_layers == 1 and z.max_extra_passes == 1) else 'tailloop_v1'
+        else:
+            recipe = 'custom'
+        reuse_s = f', init_aux={z.init_aux_mode}' if z.init_aux_ckpt is not None else ''
+        if z.freeze_aux:
+            reuse_s += ', freeze_aux=True'
         v2_tag = (
             f' | {recipe}(L{ls}..L{le}, full_ctx={full_context}, rms={rms_scale}, det_lm={detach_loop_lm}, '
-            f'dismantle={z.dismantle_start:.2f}->{z.dismantle_end:.2f}, sym_me={not winner_gate}, aux_wd={z.aux_wd})'
+            f'dismantle={z.dismantle_start:.2f}->{z.dismantle_end:.2f}, sym_me={not winner_gate}, aux_wd={z.aux_wd}{reuse_s})'
         )
     elif z.mode == 'lora':
         v2_tag = f' | lora(r={z.lora_r}, alpha={z.lora_alpha}, targets={len(lora_targets_used or [])})'
@@ -341,16 +453,16 @@ def main() -> None:
 
     param_groups = [{'params': trainable_bb_params, 'lr': z.backbone_lr, 'weight_decay': 0.01}]
     aux_gate_group_idx = None
-    if z.mode == 'ghostloop' and aux_mod is not None:
+    if z.mode == 'ghostloop' and aux_mod is not None and (not z.freeze_aux):
         # Decay ONLY zero-init gate/entry params after unfreezing; NEVER decay cloned RMSNorm weights!
         gate_params = [aux_mod.pass_embed, aux_mod.attn_gate, aux_mod.mlp_gate]
         norm_params = [aux_mod.in_norm_weight, aux_mod.post_norm_weight]
         aux_gate_group_idx = len(param_groups)
         param_groups.append({'params': gate_params, 'lr': z.aux_lr, 'weight_decay': 0.0})
         param_groups.append({'params': norm_params, 'lr': z.aux_lr, 'weight_decay': 0.0})
-    elif aux_mod is not None:
+    elif aux_mod is not None and (not z.freeze_aux):
         param_groups.append({'params': list(aux_mod.parameters()), 'lr': z.aux_lr, 'weight_decay': 0.0})
-    opt = torch.optim.AdamW(param_groups, betas=(0.9, 0.95), eps=1e-8)
+    opt = torch.optim.AdamW(param_groups, betas=(0.9, 0.95), eps=1e-8, fused=True)
 
     def set_lr(step: int) -> None:
         if step < freeze_steps:
@@ -403,8 +515,27 @@ def main() -> None:
     assert len(batch_schedule) == total_steps
 
     v0 = eval_val_ce(core_model, va_enc, tok.pad_token_id, batch_size=z.batch_size)
-    print(f'  Step 0 val_ce_p1={v0:.4f}', flush=True)
-    val_hist = [dict(step=0, val_ce_p1=v0)]
+    if z.mode == 'ghostloop' and aux_mod is not None and z.init_aux_ckpt is not None:
+        vr0 = eval_val_ghostloop(
+            model, aux_mod, va_enc, tok.pad_token_id,
+            batch_size=z.batch_size, full_context=full_context,
+        )
+        print(
+            f'  Step 0 val_ce_p1={v0:.4f} | init_aux val_ce_loop={vr0["val_ce_loop"]:.4f} '
+            f'(dCE={vr0["val_ce_loop"]-vr0["val_ce_p1"]:+.4f}) | win={vr0["val_win_pct"]:.1f}% dH={vr0["val_dH"]:+.4f}',
+            flush=True,
+        )
+        val_hist = [dict(step=0, **vr0)]
+    else:
+        print(f'  Step 0 val_ce_p1={v0:.4f}', flush=True)
+        val_hist = [dict(step=0, val_ce_p1=v0)]
+    if z.mode == 'ghostloop' and v0 < 0.8:
+        print(
+            f'  [ghostloop:diag] Low initial shock (val_ce_p1={v0:.4f} < 0.80). '
+            'Standard `--mode pure` SFT is usually faster and stronger on Non-Math retention.',
+            flush=True,
+        )
+    step80_diag: dict | None = None
     t0 = time.perf_counter()
     tgt_cond = (0.42, 0.44, 0.44)
 
@@ -412,6 +543,7 @@ def main() -> None:
     if aux_mod is not None:
         aux_mod.train()
 
+    bb_frozen = False
     for step, batch_items in enumerate(batch_schedule):
         ids, mask, labels = collate_batch(batch_items, tok.pad_token_id, 'cuda')
         op = make_out_pred_mask(labels)
@@ -419,6 +551,12 @@ def main() -> None:
         opt.zero_grad(set_to_none=True)
 
         in_freeze = (step < freeze_steps)
+        if in_freeze != bb_frozen:
+            for p in opt.param_groups[0]['params']:
+                p.requires_grad_(not in_freeze)
+            bb_frozen = in_freeze
+        gstep = step + 1
+        is_log_step = (freeze_steps > 0 and gstep == freeze_steps) or (gstep % 75 == 0) or (gstep == total_steps)
         use_me = (z.pass1_ce_weight > 0.0) and (not in_freeze) and (z.mode not in ('pure', 'lora'))
         de_stats = None
 
@@ -490,10 +628,11 @@ def main() -> None:
                     mode=r_mode, tau_h=z.tau_h, topk_cond_ratios=c_ratios, explore_eps=r_eps,
                     return_pass1_norm=use_me, freeze_backbone=in_freeze, grad_checkpoint=True,
                     full_context=full_context, loop_scale=loop_alpha,
+                    loop_grad_checkpoint=(True if z.force_loop_ckpt else None),
                 )
                 if use_me:
                     if loop_alpha <= 0.0:
-                        ce_p1, _ = chunked_selected_ce(model, info['h_pass1'], labels, chunk_size=256)
+                        ce_p1, _ = chunked_selected_ce(model, info['h_pass1'], labels, chunk_size=512)
                         ce_final = ce_p1.detach()
                         loss = ce_p1
                         de_stats = dict(ce_final=float(ce_p1.item()), ce_p1=float(ce_p1.item()), kd=0.0, win_pct=0.0, dH_bounced=0.0)
@@ -507,13 +646,18 @@ def main() -> None:
                             lose_loop_weight=z.lose_loop_weight,
                             detach_loop_lm_head=detach_loop_lm,
                             winner_gated=winner_gate,
-                            chunk_size=256,
+                            chunk_size=512,
+                            compute_stats=(is_log_step or winner_gate),
                         )
-                        ce_final = torch.tensor(de_stats['ce_final'], device='cuda')
-                        ce_p1 = torch.tensor(de_stats['ce_p1'], device='cuda')
+                        if is_log_step or winner_gate:
+                            ce_final = torch.tensor(de_stats['ce_final'], device='cuda')
+                            ce_p1 = torch.tensor(de_stats['ce_p1'], device='cuda')
+                        else:
+                            ce_final = loss.detach()
+                            ce_p1 = ce_final
                 else:
                     ce_final, _ = chunked_selected_ce(
-                        model, h, labels, chunk_size=256, detach_lm_head=(in_freeze or detach_loop_lm),
+                        model, h, labels, chunk_size=512, detach_lm_head=(in_freeze or detach_loop_lm),
                     )
                     ce_p1 = ce_final.detach()
                     loss = ce_final
@@ -522,10 +666,7 @@ def main() -> None:
             raise RuntimeError(f'Non-finite loss at step {step}')
 
         loss.backward()
-        if in_freeze:
-            for p in opt.param_groups[0]['params']:
-                p.grad = None
-        else:
+        if not in_freeze:
             bb_p = [p for p in opt.param_groups[0]['params'] if p.requires_grad and p.grad is not None]
             if bb_p:
                 torch.nn.utils.clip_grad_norm_(bb_p, 1.0)
@@ -535,8 +676,7 @@ def main() -> None:
                 torch.nn.utils.clip_grad_norm_(aux_p, 1.0)
         opt.step()
 
-        gstep = step + 1
-        if (freeze_steps > 0 and gstep == freeze_steps) or gstep % 75 == 0 or gstep == total_steps:
+        if is_log_step:
             dt = time.perf_counter() - t0
             extra = ''
             if z.mode == 'ghostloop' and info is not None:
@@ -564,6 +704,17 @@ def main() -> None:
                     f'(dCE={vr["val_ce_loop"]-vr["val_ce_p1"]:+.4f}) | win={vr["val_win_pct"]:.1f}% dH={vr["val_dH"]:+.4f}',
                     flush=True,
                 )
+                if freeze_steps > 0 and gstep == freeze_steps:
+                    step80_diag = diagnose_step80_absorption(
+                        vr['val_ce_p1'],
+                        vr['val_ce_loop'],
+                        vr['val_dH'],
+                        is_hybrid=bool(arch_info['is_hybrid']),
+                        tail_layers=z.tail_layers,
+                        max_extra_passes=z.max_extra_passes,
+                        freeze_steps=freeze_steps,
+                    )
+                    print(f'    -> [ghostloop:diag] {step80_diag["message"]}', flush=True)
             else:
                 vp1 = eval_val_ce(core_model, va_enc, tok.pad_token_id, batch_size=z.batch_size)
                 val_hist.append(dict(step=gstep, val_ce_p1=vp1))
@@ -588,12 +739,15 @@ def main() -> None:
 
     meta = dict(
         mode=z.mode,
+        preset=z.preset,
         version=(
-            'tailloop_v1'
+            ('ghostloop_micro' if (z.tail_layers == 1 and z.max_extra_passes == 1) else 'tailloop_v1')
             if (z.mode == 'ghostloop' and not full_context and not rms_scale and not detach_loop_lm and z.dismantle_start >= 1.0 and not winner_gate)
             else ('custom' if z.mode == 'ghostloop' else 'v1')
         ),
         base_model=str(z.model),
+        arch_info=arch_info,
+        step80_diagnosis=step80_diag,
         seed=z.seed,
         epochs=z.epochs,
         steps=total_steps,
@@ -606,6 +760,7 @@ def main() -> None:
         lora_targets=lora_targets_used,
         loop_start=(aux_mod.loop_start if (z.mode == 'ghostloop' and aux_mod is not None) else None),
         tail_layers=z.tail_layers,
+        max_extra_passes=z.max_extra_passes,
         dismantle_start=z.dismantle_start,
         dismantle_end=z.dismantle_end,
         batch_size=z.batch_size,
@@ -617,6 +772,10 @@ def main() -> None:
         winner_gate=winner_gate,
         kd_weight=z.kd_weight,
         lose_loop_weight=z.lose_loop_weight,
+        init_aux_ckpt=(str(z.init_aux_ckpt) if z.init_aux_ckpt is not None else None),
+        init_aux_mode=(z.init_aux_mode if z.init_aux_ckpt is not None else None),
+        init_aux_gate_scale=(z.init_aux_gate_scale if (z.init_aux_ckpt is not None and z.init_aux_mode in ('damped', 'damped_sync_norm')) else None),
+        freeze_aux=z.freeze_aux,
         aux_params=aux_params,
         elapsed_sec=round(time.perf_counter() - t0, 1),
         val_history=val_hist,

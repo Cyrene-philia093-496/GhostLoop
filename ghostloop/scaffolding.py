@@ -1,17 +1,22 @@
-"""GhostLoop (幽灵尾环) Module for Standard Transformer & Hybrid Mamba-2 HuggingFace CausalLMs.
+"""GhostLoop (幽灵尾环) Module for Standard Transformer & Hybrid Linear-Attention / SSM CausalLMs.
 
-Supports HuggingFace decoder backbones exposing `model.model.{embed_tokens, layers, norm}` and
-`model.lm_head`, with layers exposing `input_layernorm`, `post_attention_layernorm`, (`self_attn`
-or `mamba`), and (`mlp` or `shared_mlp`) — end-to-end verified on `Qwen2.5`, `Qwen3`, and
-`IBM Granite-4.0-H` (Mamba-2 + Attention).
+Supports HuggingFace decoder backbones exposing `{embed_tokens, layers, norm}` and `lm_head`,
+with layers exposing `input_layernorm`, `post_attention_layernorm`, (`self_attn`, `mamba`, or
+`linear_attn`), and (`mlp` or `shared_mlp`) — end-to-end verified on:
+- Full-Attention Transformers (`0%` linear): `Qwen2.5`, `Qwen3`
+- Hybrid Gated DeltaNet (`75%` linear): native `Qwen3.5` (zero-centered RMSNorm + 3D MRoPE + GDN)
+- Hybrid Mamba-2 (`90%` linear): `IBM Granite-4.0-H` (exact Tensor-Core einsum SSD + torch.compile)
 
-Core idea:
+Core idea (v0.2 Architecture x Task-Type Law):
 - Pass-1 runs the full standard N-layer backbone (`L0..L_{N-1}`).
 - Exact FP32 Shannon entropy `H_1` over the full vocabulary is computed via a Triton online-softmax
   kernel ONLY on output-predicting positions (zero `[B, T, V]` FP32 materialization).
-- High-entropy tokens are sparsely compacted and bounced back through the LAST `tail_layers`
-  (e.g. `L20..L27` on 28L Qwen2.5-1.5B) up to `max_extra_passes=3` times using zero-init
-  per-channel gating (`tanh(alpha)`), sharing all backbone weights.
+- High-entropy tokens are sparsely compacted and recycled through the LAST `K` layers up to `R`
+  extra passes using zero-init per-channel gating (`tanh(alpha)`), sharing all backbone weights:
+  - Full-Attention + Surgical / Format / Continual SFT (`--preset surgical`): `K=1, R=1` (`0.0005%` aux)
+  - Full-Attention + Multi-Step Reasoning SFT (`--preset reasoning`): `K=8, R=3` (`TailLoop-v1`)
+  - Hybrid Linear/SSM (`--preset auto` / `reasoning`): `K ≈ 2 * full_attention_interval, R=3`
+    (e.g., `K=8, R=3` on Qwen3.5; `K=16, R=3` on Granite-4.0-H), or `--preset hybrid_full` (`K=N, R=3`).
 - At inference time, `GhostLoopModule` is simply discarded — leaving a 100% standard HuggingFace
   model with ZERO extra parameters and ZERO latency overhead.
 """
@@ -66,9 +71,61 @@ def _build_causal_mask(
     return create_causal_mask(**kwargs)
 
 
+def _get_text_backbone(model: nn.Module) -> nn.Module | None:
+    """Return text decoder backbone (`model.model.language_model` for VLMs like Qwen3.5, else `model.model`)."""
+    base = getattr(model, 'model', None)
+    if base is not None and hasattr(base, 'language_model'):
+        return base.language_model
+    return base
+
+
+def _get_text_config(model: nn.Module) -> Any:
+    """Return text config (`config.text_config` for VLMs like Qwen3.5, else `config`)."""
+    cfg = getattr(model, 'config', None)
+    if cfg is not None and getattr(cfg, 'text_config', None) is not None:
+        return cfg.text_config
+    return cfg
+
+
+def _is_zero_centered_norm(norm_mod: nn.Module) -> bool:
+    cname = type(norm_mod).__name__.lower()
+    return ('qwen3_5' in cname) or ('gemma' in cname)
+
+
+def _is_linear_or_mamba(layer: nn.Module) -> bool:
+    return (getattr(layer, 'mamba', None) is not None) or (getattr(layer, 'linear_attn', None) is not None)
+
+
+def _build_rope(base: nn.Module, h: torch.Tensor, pos: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor] | None:
+    rot = getattr(base, 'rotary_emb', None)
+    if rot is None:
+        return None
+    if getattr(getattr(base, 'config', None), 'model_type', '') == 'qwen3_5_text':
+        return rot(h, pos.unsqueeze(0).expand(3, -1, -1))
+    return rot(h, pos)
+
+
+def load_hf_model(
+    model_path: str,
+    dtype: torch.dtype = torch.bfloat16,
+    local_files_only: bool = False,
+) -> nn.Module:
+    """Load standard CausalLM or multimodal text-capable backbone (e.g. Qwen3_5ForConditionalGeneration)."""
+    from transformers import AutoConfig, AutoModelForCausalLM
+    cfg = AutoConfig.from_pretrained(str(model_path), local_files_only=local_files_only)
+    if getattr(cfg, 'model_type', '') == 'qwen3_5':
+        from transformers import Qwen3_5ForConditionalGeneration
+        return Qwen3_5ForConditionalGeneration.from_pretrained(
+            str(model_path), dtype=dtype, local_files_only=local_files_only, attn_implementation='sdpa',
+        )
+    return AutoModelForCausalLM.from_pretrained(
+        str(model_path), dtype=dtype, local_files_only=local_files_only, attn_implementation='sdpa',
+    )
+
+
 def _validate_backbone_compat(model: nn.Module, layer_indices: range | None = None) -> None:
     """Fail fast with a clear error if a CausalLM does not expose GhostLoop's expected layer interface."""
-    base = getattr(model, 'model', None)
+    base = _get_text_backbone(model)
     if (
         base is None
         or not hasattr(base, 'layers')
@@ -76,8 +133,8 @@ def _validate_backbone_compat(model: nn.Module, layer_indices: range | None = No
         or not hasattr(base, 'embed_tokens')
     ):
         raise NotImplementedError(
-            f'GhostLoop requires a decoder backbone exposing `model.model.{{embed_tokens, layers, norm}}` '
-            f'(got {type(model).__name__}). Architectures such as GPT-2 / OPT are not supported in v0.1.0.'
+            f'GhostLoop requires a decoder backbone exposing `{{embed_tokens, layers, norm}}` '
+            f'(got {type(model).__name__}). Architectures such as GPT-2 / OPT are not supported.'
         )
     if not hasattr(model, 'lm_head'):
         raise NotImplementedError(f'GhostLoop requires `model.lm_head` (got {type(model).__name__}).')
@@ -87,19 +144,20 @@ def _validate_backbone_compat(model: nn.Module, layer_indices: range | None = No
     for idx in check_ids:
         layer = layers[idx]
         has_norms = hasattr(layer, 'input_layernorm') and hasattr(layer, 'post_attention_layernorm')
-        has_mixer = (getattr(layer, 'self_attn', None) is not None) or (getattr(layer, 'mamba', None) is not None)
+        has_mixer = (
+            (getattr(layer, 'self_attn', None) is not None)
+            or (getattr(layer, 'mamba', None) is not None)
+            or (getattr(layer, 'linear_attn', None) is not None)
+        )
         has_mlp = hasattr(layer, 'mlp') or hasattr(layer, 'shared_mlp')
         if not (has_norms and has_mixer and has_mlp):
-            hint = ''
-            if getattr(layer, 'linear_attn', None) is not None:
-                hint = ' Native Gated DeltaNet (`linear_attn`) is not yet supported in v0.1.0.'
             raise NotImplementedError(
                 f'Unsupported layer {idx} ({type(layer).__name__}) in {type(model).__name__}: '
-                f'expected `input_layernorm`, `post_attention_layernorm`, (`self_attn` or `mamba`), '
-                f'and (`mlp` or `shared_mlp`).{hint}'
+                f'expected `input_layernorm`, `post_attention_layernorm`, (`self_attn`, `mamba`, or `linear_attn`), '
+                f'and (`mlp` or `shared_mlp`).'
             )
 
-    cfg = getattr(model, 'config', None)
+    cfg = _get_text_config(model)
     sw = getattr(cfg, 'sliding_window', None)
     use_sw = getattr(cfg, 'use_sliding_window', True)
     if sw is not None and bool(use_sw) and int(sw) > 0:
@@ -112,6 +170,227 @@ def _validate_backbone_compat(model: nn.Module, layer_indices: range | None = No
                 UserWarning,
                 stacklevel=3,
             )
+
+
+def detect_backbone_arch(model: nn.Module) -> dict[str, Any]:
+    """Inspect a CausalLM backbone and report full-attention vs. hybrid linear/SSM layout.
+
+    Computes `two_attn_tail_k`: the exact tail depth `K` spanning 2 full-attention layers
+    (e.g. `K=8` on 24L Qwen3.5 GDN with interval 4; `K=16` on 40L Granite-4.0-H Mamba-2 with
+    attention layers `[5, 15, 25, 35]`).
+    """
+    _validate_backbone_compat(model)
+    base = _get_text_backbone(model)
+    assert base is not None
+    layers = base.layers
+    n_layers = len(layers)
+    full_attn_indices: list[int] = []
+    n_mamba = 0
+    n_gdn = 0
+    for idx, layer in enumerate(layers):
+        if getattr(layer, 'mamba', None) is not None:
+            n_mamba += 1
+        elif getattr(layer, 'linear_attn', None) is not None:
+            n_gdn += 1
+        elif getattr(layer, 'self_attn', None) is not None:
+            full_attn_indices.append(idx)
+
+    n_linear = n_mamba + n_gdn
+    is_hybrid = n_linear > 0
+    if not is_hybrid:
+        hybrid_kind = 'full_attention'
+    elif n_mamba > 0 and n_gdn == 0:
+        hybrid_kind = 'hybrid_mamba'
+    elif n_gdn > 0 and n_mamba == 0:
+        hybrid_kind = 'hybrid_gdn'
+    else:
+        hybrid_kind = 'hybrid_linear'
+
+    attn_interval: int | None = None
+    if len(full_attn_indices) >= 2:
+        gaps = [full_attn_indices[i + 1] - full_attn_indices[i] for i in range(len(full_attn_indices) - 1)]
+        gaps.sort()
+        attn_interval = gaps[len(gaps) // 2]
+
+    if not is_hybrid:
+        two_attn_tail_k = min(8, n_layers)
+    elif len(full_attn_indices) >= 2:
+        min_k_2a = n_layers - full_attn_indices[-2]
+        max_k_2a = (n_layers - full_attn_indices[-3] - 1) if len(full_attn_indices) >= 3 else n_layers
+        if full_attn_indices[-1] == n_layers - 1 and attn_interval is not None:
+            # Attention sits at the end of each hybrid block (e.g. Qwen3.5 [3,7,11,15,19,23] -> 2 blocks = 8)
+            cand = 2 * attn_interval
+        else:
+            # Attention sits mid-block with trailing linear layers (e.g. Granite [5,15,25,35] -> 15 padded to 16)
+            cand = min_k_2a + (min_k_2a % 2)
+        two_attn_tail_k = min(n_layers, max(min_k_2a, min(cand, max_k_2a)))
+    else:
+        two_attn_tail_k = min(8, n_layers)
+
+    return {
+        'n_layers': n_layers,
+        'n_full_attn': len(full_attn_indices),
+        'n_linear_or_mamba': n_linear,
+        'linear_ratio': round(n_linear / max(1, n_layers), 4),
+        'is_hybrid': is_hybrid,
+        'hybrid_kind': hybrid_kind,
+        'full_attn_indices': full_attn_indices,
+        'attn_interval': attn_interval,
+        'two_attn_tail_k': two_attn_tail_k,
+    }
+
+
+def resolve_ghostloop_preset(
+    model: nn.Module,
+    preset: str | None = None,
+    tail_layers: int | None = None,
+    max_extra_passes: int | None = None,
+) -> dict[str, Any]:
+    """Resolve `(tail_layers, max_extra_passes)` from the v0.2 Architecture x Task-Type Law.
+
+    Presets:
+    - `none` / `None`: v0.1 backward-compatible default (`K=min(8, N), R=3`).
+    - `surgical`: Full-Attention -> `K=1, R=1` (`GhostLoop-Micro`, L1/L3/L4); Hybrid -> `K=N, R=3`.
+    - `reasoning`: Full-Attention -> `K=min(8, N), R=3` (`TailLoop-v1`, Dual-420); Hybrid -> `K=two_attn_tail_k, R=3`.
+    - `hybrid_full`: Full-layer loop `K=N, R=3` (maximum OOD generalization on hybrid SSMs).
+    - `auto`: Full-Attention -> `K=1, R=1` (with Step-80 deep-reasoning guard); Hybrid -> `K=two_attn_tail_k, R=3`.
+
+    Explicit `tail_layers` or `max_extra_passes` arguments always override the preset defaults.
+    """
+    arch = detect_backbone_arch(model)
+    n_layers = arch['n_layers']
+    is_hybrid = arch['is_hybrid']
+    norm_preset = 'none' if preset is None else str(preset).lower()
+
+    if norm_preset == 'none':
+        k_def, r_def = min(8, n_layers), 3
+        rationale = 'v0.1 backward-compatible default (K=8, R=3)'
+    elif norm_preset == 'surgical':
+        if not is_hybrid:
+            k_def, r_def = 1, 1
+            rationale = 'Full-Attention surgical/format/continual SFT (GhostLoop-Micro: K=1, R=1)'
+        else:
+            k_def, r_def = n_layers, 3
+            rationale = f'Hybrid {arch["hybrid_kind"]} surgical SFT (full-layer linear anchoring: K={n_layers}, R=3)'
+    elif norm_preset == 'reasoning':
+        if not is_hybrid:
+            k_def, r_def = min(8, n_layers), 3
+            rationale = f'Full-Attention multi-step reasoning SFT (TailLoop-v1: K={min(8, n_layers)}, R=3)'
+        else:
+            k_def, r_def = arch['two_attn_tail_k'], 3
+            rationale = f'Hybrid {arch["hybrid_kind"]} reasoning peak (2-attention-block law: K={k_def}, R=3)'
+    elif norm_preset == 'hybrid_full':
+        k_def, r_def = n_layers, 3
+        rationale = f'Full-layer recurrent scaffolding for OOD generalization (K={n_layers}, R=3)'
+    elif norm_preset == 'auto':
+        if not is_hybrid:
+            k_def, r_def = 1, 1
+            rationale = (
+                'Auto (Full-Attention): starting with K=1, R=1 (GhostLoop-Micro); '
+                'check Step-80 diagnosis for deep multi-step reasoning tasks (-> --preset reasoning)'
+            )
+        else:
+            k_def, r_def = arch['two_attn_tail_k'], 3
+            rationale = f'Auto (Hybrid {arch["hybrid_kind"]}): 2-attention-block peak (K={k_def}, R=3)'
+    else:
+        raise ValueError(
+            f'Unknown preset {preset!r}; expected one of none | auto | surgical | reasoning | hybrid_full.'
+        )
+
+    k_final = int(tail_layers) if tail_layers is not None else int(k_def)
+    r_final = int(max_extra_passes) if max_extra_passes is not None else int(r_def)
+    overridden = (tail_layers is not None) or (max_extra_passes is not None)
+    return {
+        'preset': norm_preset,
+        'tail_layers': k_final,
+        'max_extra_passes': r_final,
+        'overridden': overridden,
+        'rationale': rationale,
+        'arch': arch,
+    }
+
+
+def diagnose_step80_absorption(
+    val_ce_p1: float,
+    val_ce_loop: float,
+    val_dH: float,
+    *,
+    is_hybrid: bool,
+    tail_layers: int,
+    max_extra_passes: int,
+    freeze_steps: int = 80,
+) -> dict[str, Any]:
+    """Diagnose end-of-warmup shock absorption against v0.2 empirical boundaries.
+
+    Empirical rules from v0.1/v0.2 parity study:
+    1. `val_ce_p1 < 0.8`: Low-shock in-distribution SFT -> Pure SFT recommended.
+    2. `freeze_steps < 40`: Too short for calibrated absorption check -> skip classification.
+    3. Full-Attention `K=1, R=1` with `< 30%` CE absorption or entropy increase (`val_dH > 0`):
+       Deep multi-step reasoning regime (e.g. Dual-420) -> switch to `--preset reasoning` (`K=8, R=3`).
+    4. Full-Attention `K=1, R=1` with `>= 30%` CE absorption and `val_dH <= 0`:
+       Surgical / format / continual SFT regime -> `K=1, R=1` is well-matched.
+    """
+    ce0 = float(val_ce_p1)
+    cel = float(val_ce_loop)
+    dh = float(val_dH)
+    dce = cel - ce0
+    abs_pct = round((-dce / max(ce0, 1e-8)) * 100.0, 1)
+
+    if ce0 < 0.8:
+        regime = 'low_shock'
+        recommended = 'pure'
+        msg = (
+            f'Low initial shock (val_ce_p1={ce0:.4f} < 0.80; absorbed {abs_pct:.1f}%). '
+            'Standard `--mode pure` SFT is recommended; scaffolding may slightly underperform Pure on Non-Math.'
+        )
+    elif int(freeze_steps) < 40:
+        regime = 'short_warmup'
+        recommended = 'none'
+        msg = (
+            f'Warmup had only {int(freeze_steps)} steps (< 40; absorbed {abs_pct:.1f}%, dH={dh:+.4f}); '
+            'skipping calibrated Step-80 regime classification.'
+        )
+    elif (not is_hybrid) and tail_layers == 1 and max_extra_passes == 1:
+        if abs_pct < 30.0 or dh > 0.0:
+            regime = 'deep_reasoning_underabsorbed'
+            recommended = 'reasoning'
+            msg = (
+                f'K=1,R=1 absorbed only {abs_pct:.1f}% of initial shock (dH={dh:+.4f}). '
+                'This signature matches deep multi-step reasoning tasks (e.g. Dual-420); '
+                'recommend re-running with `--preset reasoning` (K=8, R=3) for stronger OOD protection.'
+            )
+        else:
+            regime = 'surgical_well_matched'
+            recommended = 'surgical'
+            msg = (
+                f'K=1,R=1 absorbed {abs_pct:.1f}% of initial shock with entropy sharpening (dH={dh:+.4f}) '
+                '— well-matched for surgical / format / continual SFT.'
+            )
+    elif is_hybrid:
+        regime = 'hybrid_ssm'
+        recommended = 'reasoning'
+        msg = (
+            f'Hybrid linear/SSM backbone (K={tail_layers}, R={max_extra_passes}) absorbed '
+            f'{abs_pct:.1f}% of initial shock (dH={dh:+.4f}).'
+        )
+    else:
+        regime = 'full_attn_deep_loop'
+        recommended = 'reasoning'
+        msg = (
+            f'Full-attention deep loop (K={tail_layers}, R={max_extra_passes}) absorbed '
+            f'{abs_pct:.1f}% of initial shock (dH={dh:+.4f}).'
+        )
+
+    return {
+        'val_ce_p1': round(ce0, 4),
+        'val_ce_loop': round(cel, 4),
+        'dCE': round(dce, 4),
+        'absorption_pct': abs_pct,
+        'val_dH': round(dh, 4),
+        'regime': regime,
+        'recommended_preset': recommended,
+        'message': msg,
+    }
 
 
 # =============================================================================
@@ -156,6 +435,7 @@ def compute_exact_entropy(
     model: nn.Module,
     h_rows: torch.Tensor,   # [N, D] pre-norm hidden states
     chunk_size: int = 512,
+    w_lm_bf16: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Exact FP32 next-token Shannon entropy `[N]` (in nats) over full vocab via Triton."""
     if not _TRITON_AVAILABLE:
@@ -166,9 +446,10 @@ def compute_exact_entropy(
     N = h_rows.shape[0]
     if N == 0:
         return torch.empty((0,), device=h_rows.device, dtype=torch.float32)
-    hn = model.model.norm(h_rows).to(torch.bfloat16).contiguous()
-    w = model.lm_head.weight.detach().to(torch.bfloat16)
-    logits_scale = float(getattr(model.config, 'logits_scaling', 1.0) or 1.0)
+    base = _get_text_backbone(model)
+    hn = base.norm(h_rows).to(torch.bfloat16).contiguous()
+    w = model.lm_head.weight.detach().to(torch.bfloat16) if w_lm_bf16 is None else w_lm_bf16
+    logits_scale = float(getattr(_get_text_config(model), 'logits_scaling', 1.0) or 1.0)
     V = w.shape[0]
     ent = torch.empty((N,), device=h_rows.device, dtype=torch.float32)
     for s in range(0, N, chunk_size):
@@ -198,7 +479,7 @@ def chunked_selected_ce(
     y_sel = labels[b_i, t_i + 1]     # [N]
     w_lm = model.lm_head.weight.detach() if detach_lm_head else model.lm_head.weight
     w_lm = w_lm.to(h_sel.dtype)
-    logits_scale = float(getattr(model.config, 'logits_scaling', 1.0) or 1.0)
+    logits_scale = float(getattr(_get_text_config(model), 'logits_scaling', 1.0) or 1.0)
     need_ckpt = torch.is_grad_enabled() and (h_sel.requires_grad or w_lm.requires_grad)
     loss_sum = h_sel.new_zeros((), dtype=torch.float32)
 
@@ -230,7 +511,8 @@ def chunked_dual_exit_loss(
     lose_loop_weight: float = 0.15,
     detach_loop_lm_head: bool = True,
     winner_gated: bool = False,
-    chunk_size: int = 256,
+    chunk_size: int = 512,
+    compute_stats: bool = True,
 ) -> tuple[torch.Tensor, dict[str, float]]:
     """Memory-efficient Dual-Exit Loss with checkpointed vocab chunks (<0.5 GB peak logits VRAM):
     1. Vocab-safe `lm_head.weight.detach()` on the loop exit (eliminates unseen-token repulsion!).
@@ -238,6 +520,8 @@ def chunked_dual_exit_loss(
        - Non-bounced tokens receive exact 1.0 * clean Pass-1 CE (full live lm_head grad).
        - Bounced tokens receive `w_f * ce_final(detached_lm) + (1 - w_f) * ce_p1(live_lm)`.
     3. Zero `[N, V]` FP32 retention across chunks via per-chunk gradient checkpointing.
+    4. Fast zero-sync split path when `winner_gated=False` and `compute_stats=False` (skips redundant
+       no-grad full-vocab GEMMs and eliminates per-chunk `.item()` stalls).
     """
     valid = labels[:, 1:].ne(-100)
     idx = torch.nonzero(valid, as_tuple=False)
@@ -253,10 +537,56 @@ def chunked_dual_exit_loss(
     bnc_sel = bounced_mask[b_i, t_i]    # [N] bool
 
     w_lm_live = model.lm_head.weight.to(h1_sel.dtype)
-    w_lm_det = model.lm_head.weight.detach().to(hf_sel.dtype)
-    logits_scale = float(getattr(model.config, 'logits_scaling', 1.0) or 1.0)
+    w_lm_det = w_lm_live.detach()
+    logits_scale = float(getattr(_get_text_config(model), 'logits_scaling', 1.0) or 1.0)
     inv_ls = 1.0 / logits_scale
     need_ckpt = torch.is_grad_enabled() and (hf_sel.requires_grad or h1_sel.requires_grad or w_lm_live.requires_grad)
+
+    inv_me = 1.0 / (1.0 + pass1_ce_weight)
+    w_f = inv_me if loop_loss_weight is None else float(loop_loss_weight)
+    w_1 = 1.0 - w_f
+
+    # Fast exact path for symmetric Multi-Exit when diagnostics are not requested this step
+    if (not winner_gated) and (not compute_stats):
+        loss_sum = hf_sel.new_zeros((), dtype=torch.float32)
+        w_loop = w_lm_det if detach_loop_lm_head else w_lm_live
+        w1_tok = torch.where(bnc_sel, h1_sel.new_full((), w_1, dtype=torch.float32), h1_sel.new_ones((), dtype=torch.float32))
+
+        def _p1_chunk(hc: torch.Tensor, wc: torch.Tensor, yc: torch.Tensor, wt: torch.Tensor) -> torch.Tensor:
+            lg = F.linear(hc, wc).float()
+            if inv_ls != 1.0:
+                lg = lg * inv_ls
+            return (F.cross_entropy(lg, yc, reduction='none') * wt).sum()
+
+        for s in range(0, n, chunk_size):
+            e = min(s + chunk_size, n)
+            if need_ckpt:
+                loss_sum = loss_sum + checkpoint(_p1_chunk, h1_sel[s:e], w_lm_live, y_sel[s:e], w1_tok[s:e], use_reentrant=False)
+            else:
+                loss_sum = loss_sum + _p1_chunk(h1_sel[s:e], w_lm_live, y_sel[s:e], w1_tok[s:e])
+
+        if w_f > 0.0:
+            bnc_idx = torch.nonzero(bnc_sel, as_tuple=False).squeeze(-1)
+            nb_tot = int(bnc_idx.numel())
+            if nb_tot > 0:
+                hf_b = hf_sel[bnc_idx]
+                y_b = y_sel[bnc_idx]
+
+                def _loop_chunk(hc: torch.Tensor, wc: torch.Tensor, yc: torch.Tensor) -> torch.Tensor:
+                    lg = F.linear(hc, wc).float()
+                    if inv_ls != 1.0:
+                        lg = lg * inv_ls
+                    return F.cross_entropy(lg, yc, reduction='sum') * w_f
+
+                for s in range(0, nb_tot, chunk_size):
+                    e = min(s + chunk_size, nb_tot)
+                    if need_ckpt:
+                        loss_sum = loss_sum + checkpoint(_loop_chunk, hf_b[s:e], w_loop, y_b[s:e], use_reentrant=False)
+                    else:
+                        loss_sum = loss_sum + _loop_chunk(hf_b[s:e], w_loop, y_b[s:e])
+
+        loss = loss_sum / float(n)
+        return loss, dict(ce_final=0.0, ce_p1=0.0, kd=0.0, win_pct=0.0, dH_bounced=0.0, n_tok=n)
 
     loss_sum = hf_sel.new_zeros((), dtype=torch.float32)
     cef_sum = 0.0
@@ -265,9 +595,6 @@ def chunked_dual_exit_loss(
     win_cnt = 0
     bnc_cnt = 0
     dh_sum = 0.0
-    inv_me = 1.0 / (1.0 + pass1_ce_weight)
-    w_f = inv_me if loop_loss_weight is None else float(loop_loss_weight)
-    w_1 = 1.0 - w_f
 
     def _dual_chunk_loss(
         hf_c: torch.Tensor,
@@ -366,11 +693,10 @@ def chunked_dual_exit_loss(
     return loss_sum / float(n), stats
 
 
-def _rmsnorm(x: torch.Tensor, weight: torch.Tensor, eps: float) -> torch.Tensor:
-    xf = x.float()
-    var = xf.pow(2).mean(dim=-1, keepdim=True)
-    y = xf * torch.rsqrt(var + eps)
-    return (y * weight.float()).to(x.dtype)
+def _rmsnorm(x: torch.Tensor, weight: torch.Tensor, eps: float, zero_centered: bool = False) -> torch.Tensor:
+    if zero_centered:
+        return F.rms_norm(x.float(), (x.shape[-1],), (1.0 + weight.float()), eps).to(x.dtype)
+    return F.rms_norm(x, (x.shape[-1],), weight.to(x.dtype), eps)
 
 
 # =============================================================================
@@ -387,6 +713,7 @@ class GhostLoopModule(nn.Module):
         max_extra_passes: int = 3,
         rms_scale: bool = True,
         loop_start: int | None = None,
+        zero_centered_norm: bool = False,
     ):
         super().__init__()
         self.hidden_size = hidden_size
@@ -394,9 +721,11 @@ class GhostLoopModule(nn.Module):
         self.max_extra_passes = max_extra_passes
         self.rms_scale = rms_scale
         self.loop_start = loop_start
+        self.zero_centered_norm = zero_centered_norm
         self.pass_embed = nn.Parameter(torch.zeros(max_extra_passes, hidden_size, dtype=torch.float32))
-        self.in_norm_weight = nn.Parameter(torch.ones(max_extra_passes, tail_layers, hidden_size, dtype=torch.float32))
-        self.post_norm_weight = nn.Parameter(torch.ones(max_extra_passes, tail_layers, hidden_size, dtype=torch.float32))
+        norm_init = torch.zeros if zero_centered_norm else torch.ones
+        self.in_norm_weight = nn.Parameter(norm_init(max_extra_passes, tail_layers, hidden_size, dtype=torch.float32))
+        self.post_norm_weight = nn.Parameter(norm_init(max_extra_passes, tail_layers, hidden_size, dtype=torch.float32))
         self.attn_gate = nn.Parameter(torch.zeros(max_extra_passes, tail_layers, hidden_size, dtype=torch.float32))
         self.mlp_gate = nn.Parameter(torch.zeros(max_extra_passes, tail_layers, hidden_size, dtype=torch.float32))
 
@@ -411,17 +740,20 @@ class GhostLoopModule(nn.Module):
         device: str | torch.device = 'cuda',
     ) -> 'GhostLoopModule':
         _validate_backbone_compat(model)
-        layers = model.model.layers
+        base = _get_text_backbone(model)
+        layers = base.layers
         n_layers = len(layers)
         start = (n_layers - tail_layers) if loop_start is None else int(loop_start)
         assert 0 <= start and start + tail_layers <= n_layers, (start, tail_layers, n_layers)
-        hidden_size = int(model.config.hidden_size)
+        hidden_size = int(_get_text_config(model).hidden_size)
+        zero_centered = _is_zero_centered_norm(layers[start].input_layernorm)
         mod = cls(
             hidden_size=hidden_size,
             tail_layers=tail_layers,
             max_extra_passes=max_extra_passes,
             rms_scale=rms_scale,
             loop_start=start,
+            zero_centered_norm=zero_centered,
         )
         with torch.no_grad():
             for k, idx in enumerate(range(start, start + tail_layers)):
@@ -477,6 +809,8 @@ class GhostLoopModule(nn.Module):
     ) -> torch.Tensor:
         if getattr(layer, 'mamba', None) is not None:
             return layer.mamba(hidden_states=h_in, cache_params=None, attention_mask=mamba_mask)
+        if getattr(layer, 'linear_attn', None) is not None:
+            return layer.linear_attn(hidden_states=h_in, cache_params=None, attention_mask=mamba_mask)
         attn_res = layer.self_attn(
             hidden_states=h_in,
             attention_mask=attention_mask,
@@ -510,14 +844,14 @@ class GhostLoopModule(nn.Module):
         res_mult = float(getattr(layer, 'residual_multiplier', 1.0))
 
         residual = hidden_states
-        h_in = _rmsnorm(hidden_states, self.in_norm_weight[r, k], eps_in)
+        h_in = _rmsnorm(hidden_states, self.in_norm_weight[r, k], eps_in, zero_centered=self.zero_centered_norm)
         attn_out = self._run_token_mixer(layer, h_in, position_embeddings, position_ids, attention_mask, mamba_mask)
         if res_mult != 1.0:
             attn_out = attn_out * res_mult
         hidden_states = residual + self._gated_delta(residual, attn_out, self.attn_gate[r, k])
 
         residual = hidden_states
-        h_post = _rmsnorm(hidden_states, self.post_norm_weight[r, k], eps_post)
+        h_post = _rmsnorm(hidden_states, self.post_norm_weight[r, k], eps_post, zero_centered=self.zero_centered_norm)
         mlp_out = self._run_mlp(layer, h_post)
         if res_mult != 1.0:
             mlp_out = mlp_out * res_mult
@@ -537,12 +871,12 @@ class GhostLoopModule(nn.Module):
         attention_mask: torch.Tensor | None,
         mamba_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        """Full-context tail refinement (supports both Attention and Hybrid Mamba-2 layers)."""
+        """Full-context tail refinement (supports Attention, Mamba-2, and Gated DeltaNet layers)."""
         eps_in = float(getattr(layer.input_layernorm, 'variance_epsilon', getattr(layer.input_layernorm, 'eps', 1e-6)))
         eps_post = float(getattr(layer.post_attention_layernorm, 'variance_epsilon', getattr(layer.post_attention_layernorm, 'eps', 1e-6)))
         res_mult = float(getattr(layer, 'residual_multiplier', 1.0))
 
-        h_in = _rmsnorm(hidden_states, self.in_norm_weight[r, k], eps_in)
+        h_in = _rmsnorm(hidden_states, self.in_norm_weight[r, k], eps_in, zero_centered=self.zero_centered_norm)
         attn_out = self._run_token_mixer(layer, h_in, position_embeddings, position_ids, attention_mask, mamba_mask)
         if res_mult != 1.0:
             attn_out = attn_out * res_mult
@@ -553,7 +887,7 @@ class GhostLoopModule(nn.Module):
         h_mid = hidden_states + torch.zeros_like(hidden_states).index_put((b_idx, t_idx), delta_attn)
 
         h_mid_act = h_mid[b_idx, t_idx]
-        h_post_act = _rmsnorm(h_mid_act, self.post_norm_weight[r, k], eps_post)
+        h_post_act = _rmsnorm(h_mid_act, self.post_norm_weight[r, k], eps_post, zero_centered=self.zero_centered_norm)
         mlp_act = self._run_mlp(layer, h_post_act)
         if res_mult != 1.0:
             mlp_act = mlp_act * res_mult
@@ -593,16 +927,15 @@ def _select_by_entropy(
     explore_eps: float = 0.0,
 ) -> torch.Tensor:
     if mode == 'topk':
-        B, _ = ent_mat.shape
-        m = torch.zeros_like(eligible)
-        for b in range(B):
-            e_idx = torch.nonzero(eligible[b], as_tuple=False).squeeze(-1)
-            ne = int(e_idx.numel())
-            if ne == 0:
-                continue
-            k = max(1, min(ne, int(round(ne * topk_cond_ratio))))
-            top_rel = torch.topk(ent_mat[b, e_idx], k=k, sorted=False).indices
-            m[b, e_idx[top_rel]] = True
+        # Pure-GPU vectorized per-row top-k selection (zero Python loop, zero CUDA sync)
+        B, T = ent_mat.shape
+        scores = torch.where(eligible, ent_mat, ent_mat.new_full((), -1e9))
+        ne = eligible.sum(dim=1)
+        k = (ne.float() * topk_cond_ratio).round().long().clamp(min=1).minimum(ne)
+        order = torch.argsort(scores, dim=1, descending=True)
+        ranks = torch.empty_like(order)
+        ranks.scatter_(1, order, torch.arange(T, device=ent_mat.device).unsqueeze(0).expand(B, T))
+        m = eligible & (ranks < k.unsqueeze(1))
         if explore_eps > 0.0:
             exp = (torch.rand_like(ent_mat) < explore_eps) & eligible & (~m)
             m = m | exp
@@ -614,21 +947,69 @@ def _select_by_entropy(
     return m
 
 
-def patch_granite_mamba2_einsum(model: nn.Module, chunk_size: int = 64) -> int:
+def _granite_mamba2_ssd_core_impl(
+    hs: torch.Tensor,
+    B: torch.Tensor,
+    C: torch.Tensor,
+    A_dt: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Pure-tensor FP32/TF32 Mamba-2 SSD chunk core (fuses decay/mask/permute via torch.compile)."""
+    with torch.amp.autocast('cuda', enabled=False):
+        _, c, l, _, _ = hs.shape
+        A_cs = torch.cumsum(A_dt, dim=-1)
+        A_diff = A_cs.unsqueeze(-1) - A_cs.unsqueeze(-2)
+        tril = torch.tril(torch.ones((l, l), device=A_cs.device, dtype=torch.bool))
+        L = torch.where(tril, torch.exp(A_diff.clamp(max=0.0)), torch.zeros_like(A_diff))
+
+        G = torch.einsum('bclhn,bcshn->bclsh', C, B)
+        M = G * L.permute(0, 2, 3, 4, 1)
+        Y_diag = torch.einsum('bclsh,bcshp->bclhp', M, hs)
+
+        decay_states = torch.exp((A_cs[:, :, :, -1:] - A_cs).clamp(max=0.0))
+        B_decay = B * decay_states.permute(0, 2, 3, 1)[..., None]
+        states = torch.einsum('bclhn,bclhp->bchpn', B_decay, hs)
+
+        prev = torch.zeros_like(states[:, :1])
+        states_cat = torch.cat([prev, states], dim=1)
+        A_last = F.pad(A_cs[:, :, :, -1], (1, 0))
+        A_last_cs = torch.cumsum(A_last, dim=-1)
+        A_c_diff = A_last_cs.unsqueeze(-1) - A_last_cs.unsqueeze(-2)
+        c_len = c + 1
+        c_tril = torch.tril(torch.ones((c_len, c_len), device=A_cs.device, dtype=torch.bool))
+        decay_chunk = torch.where(c_tril, torch.exp(A_c_diff.clamp(max=0.0)), torch.zeros_like(A_c_diff))
+        new_states = torch.einsum('bhzc,bchpn->bzhpn', decay_chunk, states_cat)
+        states_prev, ssm_state = new_states[:, :-1], new_states[:, -1]
+
+        state_decay_out = torch.exp(A_cs.clamp(max=0.0)).permute(0, 2, 3, 1)
+        Y_off = torch.einsum('bclhn,bchpn->bclhp', C, states_prev) * state_decay_out[..., None]
+        return Y_diag + Y_off, ssm_state
+
+
+_COMPILED_GRANITE_SSD_CORE = None
+
+
+def _get_granite_ssd_core(use_compile: bool):
+    global _COMPILED_GRANITE_SSD_CORE
+    if not use_compile:
+        return _granite_mamba2_ssd_core_impl
+    if _COMPILED_GRANITE_SSD_CORE is None:
+        _COMPILED_GRANITE_SSD_CORE = torch.compile(_granite_mamba2_ssd_core_impl, dynamic=True)
+    return _COMPILED_GRANITE_SSD_CORE
+
+
+def patch_granite_mamba2_einsum(model: nn.Module, chunk_size: int = 64, compile_ssd: bool = True) -> int:
     """Replace HF's O(B*C*L^2*H*N) 6D-broadcast naive Mamba-2 SSD in GraniteMoeHybrid with exact torch.einsum.
 
-    Reduces peak Mamba-2 activation memory by ~1000x (60 GiB -> <0.1 GiB) and accelerates on Tensor Cores,
-    while remaining mathematically identical to HF's SSD and leaving 1-token cached decode untouched.
+    Reduces peak Mamba-2 activation memory by ~1000x (60 GiB -> <0.1 GiB) and accelerates on TF32 Tensor Cores
+    with optional `torch.compile(dynamic=True)` kernel fusion, while remaining numerically exact against HF's SSD
+    and leaving 1-token cached decode untouched.
     """
     if getattr(model.config, 'model_type', '') != 'granitemoehybrid':
         return 0
     import types
-    from transformers.models.granitemoehybrid.modeling_granitemoehybrid import (
-        apply_mask_to_padding_states,
-        pad_tensor_by_size,
-        reshape_into_chunks,
-        segment_sum,
-    )
+    from transformers.models.granitemoehybrid.modeling_granitemoehybrid import apply_mask_to_padding_states
+
+    ssd_core = _get_granite_ssd_core(compile_ssd and torch.cuda.is_available())
 
     def _fast_torch_forward(self, input_states, cache_params=None, attention_mask=None):
         batch_size, seq_len, _ = input_states.shape
@@ -655,47 +1036,37 @@ def patch_granite_mamba2_einsum(model: nn.Module, chunk_size: int = 64) -> int:
         )
 
         A = -torch.exp(self.A_log.float())
-        dt = F.softplus(dt + self.dt_bias)
+        dt = F.softplus(dt.float() + self.dt_bias.float())
         dt = torch.clamp(dt, self.time_step_limit[0], self.time_step_limit[1])
         hidden_states = hidden_states.reshape(batch_size, seq_len, -1, self.head_dim).float()
         B = B.reshape(batch_size, seq_len, -1, self.ssm_state_size).float()
         C = C.reshape(batch_size, seq_len, -1, self.ssm_state_size).float()
-        B = B.repeat_interleave(self.num_heads // self.n_groups, dim=2, output_size=self.num_heads)
-        C = C.repeat_interleave(self.num_heads // self.n_groups, dim=2, output_size=self.num_heads)
+        rep = self.num_heads // self.n_groups
+        if rep > 1:
+            B = B.repeat_interleave(rep, dim=2, output_size=self.num_heads)
+            C = C.repeat_interleave(rep, dim=2, output_size=self.num_heads)
 
         cs = min(int(chunk_size), int(self.chunk_size))
         pad_size = (cs - seq_len % cs) % cs
-        D_residual = self.D[..., None] * pad_tensor_by_size(hidden_states, pad_size)
-        hidden_states = hidden_states * dt[..., None]
-        A = A.to(hidden_states.dtype) * dt
+        if pad_size > 0:
+            hs_pad = F.pad(hidden_states, (0, 0, 0, 0, 0, pad_size))
+            B_pad = F.pad(B, (0, 0, 0, 0, 0, pad_size))
+            C_pad = F.pad(C, (0, 0, 0, 0, 0, pad_size))
+            dt_pad = F.pad(dt, (0, 0, 0, pad_size))
+        else:
+            hs_pad, B_pad, C_pad, dt_pad = hidden_states, B, C, dt
 
-        hidden_states, A, B, C = [reshape_into_chunks(t, pad_size, cs) for t in (hidden_states, A, B, C)]
-        A = A.permute(0, 3, 1, 2)
-        A_cumsum = torch.cumsum(A, dim=-1)
+        D_residual = self.D.float()[..., None] * hs_pad
+        hs_dt = hs_pad * dt_pad[..., None]
+        A_dt = A * dt_pad
+        n_chunks = hs_dt.shape[1] // cs
+        hs_c = hs_dt.reshape(batch_size, n_chunks, cs, self.num_heads, self.head_dim)
+        B_c = B_pad.reshape(batch_size, n_chunks, cs, self.num_heads, self.ssm_state_size)
+        C_c = C_pad.reshape(batch_size, n_chunks, cs, self.num_heads, self.ssm_state_size)
+        A_c = A_dt.reshape(batch_size, n_chunks, cs, self.num_heads).permute(0, 3, 1, 2)
 
-        # 1. Intra-chunk diagonal blocks via Tensor-Core einsum (zero 6D broadcast!)
-        L = torch.exp(segment_sum(A))                                  # [b, h, c, l, s]
-        G = torch.einsum('bclhn,bcshn->bclsh', C, B)                   # [b, c, l, s, h]
-        M = G * L.permute(0, 2, 3, 4, 1)                               # [b, c, l, s, h]
-        Y_diag = torch.einsum('bclsh,bcshp->bclhp', M, hidden_states)  # [b, c, l, h, p]
-
-        # 2. Intra-chunk state
-        decay_states = torch.exp(A_cumsum[:, :, :, -1:] - A_cumsum)    # [b, h, c, l]
-        B_decay = B * decay_states.permute(0, 2, 3, 1)[..., None]      # [b, c, l, h, n]
-        states = torch.einsum('bclhn,bclhp->bchpn', B_decay, hidden_states)
-
-        # 3. Inter-chunk recurrence
-        previous_states = torch.zeros_like(states[:, :1])
-        states = torch.cat([previous_states, states], dim=1)           # [b, c+1, h, p, n]
-        decay_chunk = torch.exp(segment_sum(F.pad(A_cumsum[:, :, :, -1], (1, 0))))  # [b, h, z, c]
-        new_states = torch.einsum('bhzc,bchpn->bzhpn', decay_chunk, states)
-        states, ssm_state = new_states[:, :-1], new_states[:, -1]
-
-        # 4. State -> output per chunk
-        state_decay_out = torch.exp(A_cumsum).permute(0, 2, 3, 1)      # [b, c, l, h]
-        Y_off = torch.einsum('bclhn,bchpn->bclhp', C, states) * state_decay_out[..., None]
-
-        y = (Y_diag + Y_off).reshape(batch_size, -1, self.num_heads, self.head_dim) + D_residual
+        y_c, ssm_state = (ssd_core if torch.is_grad_enabled() else _granite_mamba2_ssd_core_impl)(hs_c, B_c, C_c, A_c)
+        y = y_c.reshape(batch_size, n_chunks * cs, self.num_heads, self.head_dim) + D_residual
         if pad_size > 0:
             y = y[:, :seq_len, :, :]
         y = y.reshape(batch_size, seq_len, -1)
@@ -716,13 +1087,15 @@ def patch_granite_mamba2_einsum(model: nn.Module, chunk_size: int = 64) -> int:
 
 
 def _mamba_mask_for(base: nn.Module, am: torch.Tensor) -> torch.Tensor | None:
+    if hasattr(base, '_update_linear_attn_mask'):
+        return base._update_linear_attn_mask(am, None)
     if hasattr(base, '_update_mamba_mask'):
         return base._update_mamba_mask(am, None)
     return am
 
 
 def _run_layer(layer: nn.Module, h: torch.Tensor, causal, pos, rope, use_ckpt: bool, mamba_mask=None) -> torch.Tensor:
-    am = mamba_mask if getattr(layer, 'mamba', None) is not None else causal
+    am = mamba_mask if _is_linear_or_mamba(layer) else causal
 
     def _fn(x):
         out = layer(x, attention_mask=am, position_ids=pos, position_embeddings=rope, use_cache=False)
@@ -738,9 +1111,9 @@ def forward_standard_train(
     mask: torch.Tensor,
     grad_checkpoint: bool = True,
 ) -> torch.Tensor:
-    """Exact standard N-layer forward returning post-norm `[B, T, D]` (supports Attention & Hybrid Mamba-2)."""
+    """Exact standard N-layer forward returning post-norm `[B, T, D]` (supports Attention, Mamba-2 & GDN)."""
     _validate_backbone_compat(model)
-    base = model.model
+    base = _get_text_backbone(model)
     pos = mask.cumsum(-1).sub(1).masked_fill(mask == 0, 0)
     h = base.embed_tokens(ids)
     emb_mult = float(getattr(base, 'embedding_multiplier', 1.0))
@@ -748,7 +1121,7 @@ def forward_standard_train(
         h = h * emb_mult
     causal = _build_causal_mask(base.config, h, mask, pos)
     mamba_mask = _mamba_mask_for(base, mask)
-    rope = base.rotary_emb(h, pos) if getattr(base, 'rotary_emb', None) is not None else None
+    rope = _build_rope(base, h, pos)
     for layer in base.layers:
         h = _run_layer(layer, h, causal, pos, rope, use_ckpt=grad_checkpoint, mamba_mask=mamba_mask)
     return base.norm(h)
@@ -769,15 +1142,16 @@ def forward_ghostloop_train(
     grad_checkpoint: bool = True,
     full_context: bool = True,
     loop_scale: float = 1.0,
+    loop_grad_checkpoint: bool | None = None,
 ) -> tuple[torch.Tensor, dict[str, Any]]:
     """Run Pass-1 (all N layers), then bounce high-entropy output positions through last `tail_layers`.
 
-    Supports both standard Attention Transformers and Hybrid Mamba-2 / Attention models (e.g. Granite-4.0-H).
+    Supports standard Attention Transformers, Hybrid Mamba-2 (Granite-4.0-H), and Hybrid Gated DeltaNet (Qwen3.5).
     """
     _validate_backbone_compat(model)
-    base = model.model
+    base = _get_text_backbone(model)
     B, T = ids.shape
-    D = int(model.config.hidden_size)
+    D = int(_get_text_config(model).hidden_size)
     n_layers = len(base.layers)
     loop_start = (n_layers - loop_mod.tail_layers) if loop_mod.loop_start is None else int(loop_mod.loop_start)
     loop_end = loop_start + loop_mod.tail_layers
@@ -796,7 +1170,7 @@ def forward_ghostloop_train(
             if emb_mult != 1.0:
                 h = h * emb_mult
             causal = _mk_causal(h, mask, pos)
-            rope = base.rotary_emb(h, pos) if getattr(base, 'rotary_emb', None) is not None else None
+            rope = _build_rope(base, h, pos)
             for i, layer in enumerate(base.layers):
                 h = _run_layer(layer, h, causal, pos, rope, use_ckpt=False, mamba_mask=mamba_mask)
                 if is_mid and i == loop_end - 1:
@@ -807,7 +1181,7 @@ def forward_ghostloop_train(
         if emb_mult != 1.0:
             h = h * emb_mult
         causal = _mk_causal(h, mask, pos)
-        rope = base.rotary_emb(h, pos) if getattr(base, 'rotary_emb', None) is not None else None
+        rope = _build_rope(base, h, pos)
         for i, layer in enumerate(base.layers):
             h = _run_layer(layer, h, causal, pos, rope, use_ckpt=grad_checkpoint, mamba_mask=mamba_mask)
             if is_mid and i == loop_end - 1:
@@ -830,6 +1204,9 @@ def forward_ghostloop_train(
             info['h_pass1'] = h_n
         return h_n, info
 
+    # Cache BF16 lm_head once for all entropy passes (avoids 3x 930MB FP32->BF16 casts per step)
+    w_lm_bf16 = model.lm_head.weight.detach().to(torch.bfloat16)
+
     # For MidLoop (`loop_end < n_layers`): probe Pass-1 final entropy ONCE, then run `max_extra_passes`
     # recurrent refinements inside the semantic middle block `L[loop_start..loop_end-1]`, and finally
     # decode ONCE through the native readout block `L[loop_end..n_layers-1]`!
@@ -837,7 +1214,7 @@ def forward_ghostloop_train(
     if is_mid:
         ent_pass1 = torch.zeros((B, T), device=h.device, dtype=torch.float32)
         if bool(eligible.any().item()):
-            ent_pass1[eligible] = compute_exact_entropy(model, h_pass1_raw[eligible], chunk_size=512)
+            ent_pass1[eligible] = compute_exact_entropy(model, h_pass1_raw[eligible], chunk_size=512, w_lm_bf16=w_lm_bf16)
         h = h_mid_raw
 
     for r in range(loop_mod.max_extra_passes):
@@ -851,7 +1228,7 @@ def forward_ghostloop_train(
         else:
             ent_mat = torch.zeros((B, T), device=h.device, dtype=torch.float32)
             if bool(eligible.any().item()):
-                ent_mat[eligible] = compute_exact_entropy(model, h[eligible], chunk_size=512)
+                ent_mat[eligible] = compute_exact_entropy(model, h[eligible], chunk_size=512, w_lm_bf16=w_lm_bf16)
             step_entropies.append(ent_mat)
             cr = topk_cond_ratios[r] if r < len(topk_cond_ratios) else 0.44
             m_r = _select_by_entropy(ent_mat, eligible, mode=mode, tau_h=tau_h, topk_cond_ratio=cr, explore_eps=explore_eps)
@@ -861,6 +1238,7 @@ def forward_ghostloop_train(
         k_max = int(counts.max().item())
         if k_max > 0:
             if full_context:
+                use_fc_ckpt = grad_checkpoint if loop_grad_checkpoint is None else bool(loop_grad_checkpoint)
                 active_rows = torch.nonzero(counts > 0, as_tuple=False).squeeze(-1)
                 ba = int(active_rows.numel())
                 if ba == B:
@@ -883,7 +1261,7 @@ def forward_ghostloop_train(
                 xr = loop_mod.apply_entry_masked(xr, b_sub, t_sub, r)
 
                 for k, i in enumerate(range(loop_start, loop_end)):
-                    if grad_checkpoint and xr.requires_grad:
+                    if use_fc_ckpt and xr.requires_grad:
                         def _tail_fc_fn(
                             x_in,
                             _l=base.layers[i], _r=r, _k=k,
@@ -908,22 +1286,17 @@ def forward_ghostloop_train(
                     delta_sel = xr[b_sub, t_sub] - h[b_orig, t_sub]
                     h = h + torch.zeros_like(h).index_put((b_orig, t_sub), delta_sel)
             else:
+                # Pure-GPU vectorized compaction (eliminates per-row Python loop & ~2B CUDA syncs!)
                 active_rows = torch.nonzero(counts > 0, as_tuple=False).squeeze(-1)
                 ba = int(active_rows.numel())
-                row_ids_orig, row_ids_sub, src_cols, dst_cols = [], [], [], []
-                for sub_i, b_t in enumerate(active_rows.tolist()):
-                    kb = int(counts[b_t].item())
-                    idx_b = torch.nonzero(m_r[b_t], as_tuple=False).squeeze(-1)
-                    pad_b = k_max - kb
-                    row_ids_orig.append(torch.full((kb,), b_t, device=h.device, dtype=torch.long))
-                    row_ids_sub.append(torch.full((kb,), sub_i, device=h.device, dtype=torch.long))
-                    src_cols.append(idx_b)
-                    dst_cols.append(torch.arange(pad_b, k_max, device=h.device, dtype=torch.long))
-
-                rc_orig = torch.cat(row_ids_orig, dim=0)
-                rc_sub = torch.cat(row_ids_sub, dim=0)
-                sc = torch.cat(src_cols, dim=0)
-                dc = torch.cat(dst_cols, dim=0)
+                row_map = torch.empty(B, device=h.device, dtype=torch.long)
+                row_map[active_rows] = torch.arange(ba, device=h.device, dtype=torch.long)
+                nz = torch.nonzero(m_r, as_tuple=False)
+                rc_orig = nz[:, 0]
+                sc = nz[:, 1]
+                rc_sub = row_map[rc_orig]
+                rank_in_row = m_r.long().cumsum(dim=1) - 1
+                dc = (k_max - counts[rc_orig]) + rank_in_row[rc_orig, sc]
 
                 h_sel = h[rc_orig, sc]
                 xr_base = torch.zeros((ba, k_max, D), device=h.device, dtype=h.dtype).index_put((rc_sub, dc), h_sel)
@@ -935,10 +1308,30 @@ def forward_ghostloop_train(
                 xr = loop_mod.apply_entry(xr_base, r) * mask_r[:, :, None].to(h.dtype)
                 causal_r = _mk_causal(xr, mask_r, pos_r)
                 mamba_r = _mamba_mask_for(base, mask_r)
-                rope_r = base.rotary_emb(xr, pos_r) if getattr(base, 'rotary_emb', None) is not None else None
+                rope_r = _build_rope(base, xr, pos_r)
+
+                # Adaptive activation-budget checkpointing for compacted loop passes:
+                # scales with actual token-layer volume `ba * k_max * (n_attn + 3 * n_mamba_or_gdn)`
+                # so short-output tasks skip recomputation while long-output tasks never OOM.
+                n_mamba_loop = sum(
+                    1 for li in range(loop_start, loop_end) if _is_linear_or_mamba(base.layers[li])
+                )
+                n_attn_loop = loop_mod.tail_layers - n_mamba_loop
+                eff_act = ba * k_max * (n_attn_loop + 3 * n_mamba_loop)
+                if loop_grad_checkpoint is not None:
+                    ckpt_stride = 1 if bool(loop_grad_checkpoint) else 0
+                elif not grad_checkpoint:
+                    ckpt_stride = 0
+                elif eff_act > 64000:
+                    ckpt_stride = 1
+                elif eff_act > 32000:
+                    ckpt_stride = 2
+                else:
+                    ckpt_stride = 0
 
                 for k, i in enumerate(range(loop_start, loop_end)):
-                    if grad_checkpoint and xr.requires_grad:
+                    use_this_ckpt = (ckpt_stride == 1) or (ckpt_stride > 1 and (k % ckpt_stride == 0))
+                    if use_this_ckpt and xr.requires_grad:
                         def _tail_fn(
                             x_in,
                             _l=base.layers[i], _r=r, _k=k,

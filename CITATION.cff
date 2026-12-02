@@ -2,8 +2,8 @@ cff-version: 1.2.0
 title: "GhostLoop: Zero-Inference-Overhead Entropy-Triggered Tail-Loop Scaffolding for LLM Fine-Tuning"
 message: "If you use GhostLoop or its surgical fine-tuning benchmarks in your research or engineering work, please cite this repository."
 type: software
-version: 0.1.0
-date-released: 2026-11-30
+version: 0.2.0
+date-released: 2026-12-02
 license: Apache-2.0
 repository-code: "https://github.com/Cyrene-philia093-496/GhostLoop"
 url: "https://github.com/Cyrene-philia093-496/GhostLoop"

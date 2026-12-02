@@ -28,7 +28,14 @@ if str(ROOT) not in sys.path:
 
 from benchmarks.eval_nonmath_degradation import build_or_load_nonmath_cache
 from benchmarks.eval_public_suite import EN_FEW_SHOT, load_jsonl
-from ghostloop.scaffolding import patch_granite_mamba2_einsum
+from ghostloop.scaffolding import _get_text_backbone, _get_text_config, load_hf_model, patch_granite_mamba2_einsum
+
+
+def _extract_layer_idx(name: str) -> int | None:
+    for marker in ('model.language_model.layers.', 'model.layers.'):
+        if marker in name:
+            return int(name.split(marker)[1].split('.')[0])
+    return None
 
 
 def group_of_param(name: str, n_layers: int = 28) -> str:
@@ -36,8 +43,8 @@ def group_of_param(name: str, n_layers: int = 28) -> str:
         return 'embed'
     if 'lm_head' in name:
         return 'lm_head'
-    if 'model.layers.' in name:
-        idx = int(name.split('model.layers.')[1].split('.')[0])
+    idx = _extract_layer_idx(name)
+    if idx is not None:
         if idx >= n_layers - 8:
             return 'tail'
         if idx < (n_layers - 8) // 2:
@@ -47,13 +54,15 @@ def group_of_param(name: str, n_layers: int = 28) -> str:
 
 
 @torch.inference_mode()
-def compute_drift(base_sd: dict[str, torch.Tensor], sft_sd: dict[str, torch.Tensor], n_layers: int = 28) -> dict[str, float]:
+def compute_drift(base_sd: dict[str, torch.Tensor], sft_sd: dict[str, torch.Tensor], n_layers: int = 28) -> dict[str, float | list[float]]:
     sq_diff: dict[str, float] = {}
     sq_base: dict[str, float] = {}
+    layer_diff_sq = [0.0] * n_layers
+    layer_base_sq = [0.0] * n_layers
     tot_diff_sq = 0.0
     tot_base_sq = 0.0
     for k, wb in base_sd.items():
-        if k not in sft_sd:
+        if k not in sft_sd or 'visual.' in k:
             continue
         ws = sft_sd[k]
         g = group_of_param(k, n_layers=n_layers)
@@ -61,19 +70,30 @@ def compute_drift(base_sd: dict[str, torch.Tensor], sft_sd: dict[str, torch.Tens
         bf = wb.float().pow(2).sum().item()
         sq_diff[g] = sq_diff.get(g, 0.0) + df
         sq_base[g] = sq_base.get(g, 0.0) + bf
+        idx = _extract_layer_idx(k)
+        if idx is not None and 0 <= idx < n_layers:
+            layer_diff_sq[idx] += df
+            layer_base_sq[idx] += bf
         tot_diff_sq += df
         tot_base_sq += bf
-    out = {}
+    out: dict[str, float | list[float]] = {}
     for g in sorted(sq_diff):
         out[f'rel_{g}'] = math.sqrt(sq_diff[g]) / max(1e-12, math.sqrt(sq_base[g]))
     out['rel_total'] = math.sqrt(tot_diff_sq) / max(1e-12, math.sqrt(tot_base_sq))
     out['l2_total'] = math.sqrt(tot_diff_sq)
+    out['per_layer_rel_drift'] = [
+        math.sqrt(layer_diff_sq[i]) / max(1e-12, math.sqrt(layer_base_sq[i]))
+        for i in range(n_layers)
+    ]
     return out
 
 
 @torch.inference_mode()
 def collect_logprobs(model, tok, prompts: list[str], batch_size: int = 16) -> torch.Tensor:
     tok.padding_side = 'left'
+    is_q35 = getattr(model.config, 'model_type', '') == 'qwen3_5'
+    base = _get_text_backbone(model) if is_q35 else None
+    logits_scale = float(getattr(_get_text_config(model), 'logits_scaling', 1.0) or 1.0)
     out_lp = []
     for s in range(0, len(prompts), batch_size):
         enc = tok(
@@ -85,12 +105,24 @@ def collect_logprobs(model, tok, prompts: list[str], batch_size: int = 16) -> to
             max_length=768,
         ).to('cuda')
         with torch.autocast('cuda', dtype=torch.bfloat16):
-            lg = model(
-                input_ids=enc.input_ids,
-                attention_mask=enc.attention_mask,
-                use_cache=False,
-                logits_to_keep=1,
-            ).logits[:, -1, :].float()
+            if is_q35:
+                pos = enc.attention_mask.cumsum(-1).sub(1).masked_fill(enc.attention_mask == 0, 0)
+                h_last = base(
+                    input_ids=enc.input_ids,
+                    attention_mask=enc.attention_mask,
+                    position_ids=pos,
+                    use_cache=False,
+                ).last_hidden_state[:, -1, :]
+                lg = model.lm_head(h_last).float()
+                if logits_scale != 1.0:
+                    lg = lg / logits_scale
+            else:
+                lg = model(
+                    input_ids=enc.input_ids,
+                    attention_mask=enc.attention_mask,
+                    use_cache=False,
+                    logits_to_keep=1,
+                ).logits[:, -1, :].float()
         out_lp.append(F.log_softmax(lg, dim=-1).cpu())
     return torch.cat(out_lp, dim=0)
 
@@ -132,8 +164,8 @@ def main() -> None:
         r2_prompts = [r['prompt'] for r in load_jsonl(tc_dir / 'toolcall_rpc_v1_test_notool.jsonl')[:160]]
 
     print(f'[audit_models] Loading base model {z.base_model} ...', flush=True)
-    base_m = AutoModelForCausalLM.from_pretrained(
-        str(z.base_model), dtype=torch.bfloat16, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'), attn_implementation='sdpa',
+    base_m = load_hf_model(
+        str(z.base_model), dtype=torch.bfloat16, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'),
     ).eval().to('cuda')
     patch_granite_mamba2_einsum(base_m, chunk_size=64)
     lp_base_math = collect_logprobs(base_m, tok, math_prompts, batch_size=16)
@@ -141,7 +173,7 @@ def main() -> None:
     lp_base_zh = collect_logprobs(base_m, tok, zh_prompts, batch_size=32)
     lp_base_r1 = collect_logprobs(base_m, tok, r1_prompts, batch_size=16) if r1_prompts else None
     lp_base_r2 = collect_logprobs(base_m, tok, r2_prompts, batch_size=32) if r2_prompts else None
-    n_layers = int(base_m.config.num_hidden_layers)
+    n_layers = int(_get_text_config(base_m).num_hidden_layers)
     base_sd = {k: v.detach().cpu() for k, v in base_m.state_dict().items()}
     del base_m
     torch.cuda.empty_cache()
@@ -149,8 +181,8 @@ def main() -> None:
     results = []
     for spec in z.models:
         name, mpath = spec.split('=', 1)
-        m = AutoModelForCausalLM.from_pretrained(
-            mpath, dtype=torch.bfloat16, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'), attn_implementation='sdpa',
+        m = load_hf_model(
+            mpath, dtype=torch.bfloat16, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'),
         ).eval().to('cuda')
         patch_granite_mamba2_einsum(m, chunk_size=64)
         kl_math = exact_kl(lp_base_math, collect_logprobs(m, tok, math_prompts, batch_size=16))

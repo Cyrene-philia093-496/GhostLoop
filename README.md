@@ -8,14 +8,41 @@
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
   <a href="./README_ZH.md"><img src="https://img.shields.io/badge/Docs-%E4%B8%AD%E6%96%87%E7%89%88-brightgreen.svg" alt="中文文档"></a>
-  <a href="./docs/TECHNICAL_REPORT.md"><img src="https://img.shields.io/badge/Technical%20Report-Full%20Results-orange.svg" alt="Technical Report"></a>
+  <a href="./docs/V02_EXPLORATION_REPORT.md"><img src="https://img.shields.io/badge/v0.2%20Report-2D%20Scaling%20Law-red.svg" alt="v0.2 Report"></a>
+  <a href="./docs/TECHNICAL_REPORT.md"><img src="https://img.shields.io/badge/v0.1%20Technical%20Report-Full%20Results-orange.svg" alt="v0.1 Technical Report"></a>
 </p>
 
-**GhostLoop** is a lightweight (`~0.01%` total training-time auxiliary parameters, ~0.4–0.6 MB: zero-init pass embeddings, zero-init per-channel residual gates, and cloned tail RMSNorm weights), zero-router **training-only scaffolding** that recycles high-entropy tokens through the **last 8 layers** of a pretrained CausalLM during SFT—then **completely discards the scaffolding at export time**.
+**GhostLoop** is a lightweight (`0.0005%–0.01%` training-time auxiliary parameters: zero-init pass embeddings, zero-init per-channel residual gates, and cloned tail RMSNorm weights), zero-router **training-only scaffolding** that recycles high-entropy tokens through the **last $K$ layers** for up to $R$ passes during SFT—then **completely discards the scaffolding at export time**.
 
 The exported checkpoint is a **100% standard HuggingFace BF16 model**: **zero extra parameters, zero architectural changes, zero extra inference latency, and native deployment in `vLLM` / `Transformers`**.
 
-**Contents:** [At a Glance](#at-a-glance-when-to-use-cost--how-it-compares) · [Key Findings](#key-empirical-findings-4-architectures-strictly-paired-controls) · [Honest Guide](#honest-guide-when-to-use-and-when-not-to-use-ghostloop) · [Installation & Hardware](#installation--hardware-requirements) · [Quickstart](#quickstart) · [Layout](#repository-layout) · [Citation](#citation)
+**Contents:** [What's New in v0.2.0](#whats-new-in-v020-2d-architecture--task-type-law) · [At a Glance](#at-a-glance-when-to-use-cost--how-it-compares) · [Key Findings](#key-empirical-findings-4-architectures-strictly-paired-controls) · [Honest Guide](#honest-guide-when-to-use-and-when-not-to-use-ghostloop) · [Installation & Hardware](#installation--hardware-requirements) · [Quickstart](#quickstart) · [Layout](#repository-layout) · [Citation](#citation)
+
+---
+
+## What's New in v0.2.0: 2D Architecture × Task-Type Law
+
+Across **145+ strictly paired runs** spanning `0% / 75% / 90%` linear-attention backbones (`Qwen2.5-1.5B`, `Qwen3-1.7B`, native `Qwen3.5-0.8B` GDN, `IBM Granite-4.0-H-1B` Mamba-2) plus a complete 1:1 `K=1, R=1` re-verification of all v0.1 full-attention benchmarks ([Full v0.2 Report](./docs/V02_EXPLORATION_REPORT.md)), GhostLoop v0.2 establishes a unified **2D Architecture × Task-Type Law** baked directly into `--preset`:
+
+| Architecture × Task Regime | CLI Preset | Resolved `(K, R)` | Headline Empirical Result (Standard Export, `T=0`) | Extra Train Cost |
+| :--- | :---: | :---: | :--- | :---: |
+| **Full-Attention (`0%` linear)**<br>Surgical / Format / Tool-Calling / Continual SFT (L1, L3, L4) | `--preset surgical` | **`K=1, R=1`**<br>*(`GhostLoop-Micro`)* | Sweeps v0.1 `K=8, R=3`: L1 `2.5e-6` ZH spillover **`8.8%`** vs `26.4%` (**3× cut**); L3 `1.5e-6` R2 **`0.00% (0/400)`**, `3e-6` 3-seed **`32.0%` vs `51.0%`** ($p=0.0069$), `5e-6` ZH **`0.40%`** (**157× cut** vs Pure); Qwen3 L3 **`12.25%`**; L4 `3e-6` **`57.85% > start`**, `5e-6` 3-seed **`56.28%`** ($p=0.037$) | **`0.0005%`** aux (`7,680` params), **`+14.7%`** wall time |
+| **Full-Attention (`0%` linear)**<br>Multi-Step Algorithmic Reasoning (`Dual-420`, `CE₀ ≥ 0.8`) | `--preset reasoning` | **`K=8, R=3`**<br>*(`TailLoop-v1`)* | **Sharp reversal**: `K=8, R=3` beats `K=1, R=1` on **`5/5`** Instruct seeds (`+1.95 pp` OOD, $p=0.0228$), **`8/8`** Pooled seeds (`+1.58 pp`, $p=0.0044$), and `Qwen3-1.7B`, because `K=1, R=1` absorbs only `25.4%` shock (`ΔH > 0`) vs `K=8, R=3`'s `52.8%` | **`1.29×`** Pure step time (`1.43×` faster in v0.2) |
+| **Hybrid Linear / SSM (`75%` GDN, `90%` Mamba-2)**<br>Multi-Step Reasoning Peak | `--preset reasoning`<br>or `--preset auto` | **`K ≈ 2×interval, R=3`**<br>*(`Qwen3.5: 8,3`; `Granite: 16,3`)* | Identical inverted-U peak at **2 full-attention layers + `R=3`**: `Qwen3.5-0.8B` `341 →` **`349 (+8)`**; `Granite-4.0-H-1B` `321 →` **`335 (+14)`** | `1.23×–1.45×` faster via `@torch.compile` SSD |
+| **Hybrid Linear / SSM**<br>OOD Generalization Surge / Hybrid Surgical L3 | `--preset hybrid_full`<br>or `--preset surgical` | **`K=N, R=3`**<br>*(Full-Layer)* | `Qwen3.5 K=24` OOD Math **`39.38% > Base 38.85%`** & L3 ZH spillover `49.2% → 3.6%`; `Granite K=40` `Extreme +6.67 pp` & OOD Math `> Pure` | Zero OOM up to `T=1600`, `K=40` |
+| **Low-Shock In-Distribution SFT (`Step-0 CE₀ < 0.8`)** | `--mode pure` | None | Confirmed on `NuminaMath-CoT 10K`: skip scaffolding when `Step-0 val_ce < 0.8` | `1.00×` |
+
+- **Automatic Online Step-80 Diagnosis (`[ghostloop:diag]`)**: `ghostloop-train` now inspects `VAL @80` automatically and saves `step80_diagnosis` into `train_meta.json`—flagging low-shock regimes (`val_ce₀ < 0.8 → pure`) and warning when full-attention `K=1, R=1` under-absorbs deep reasoning shock (`< 30%` CE drop or `ΔH > 0 → --preset reasoning`).
+- **Native `Qwen3.5` (GDN + Zero-Centered RMSNorm + 3D MRoPE)** support with verified Step-0 `0.000e+00` identity, plus **Continual SFT Lifecycle CLI** (`--init-aux-ckpt` + `--init-aux-mode sync_norm`; default remains **`Reset`** for 2-stage chains, with `ReuseGate+SyncNorm` fixing 3-stage plasticity collapse).
+- **1.23×–1.64× Training Engine Speedup** (zero accuracy drift): vectorized GPU entropy routing, zero-sync split dual-exit CE, BF16 `lm_head` cache, `F.rms_norm`, fused AdamW, adaptive activation checkpointing, and `@torch.compile` Granite Mamba-2 einsum SSD.
+
+<p align="center">
+  <img src="./docs/assets/v02_v01parity_k1r1_vs_k8r3.svg" alt="GhostLoop v0.2 Task-Type Split on Full-Attention Models and Step-80 Shock Absorption Diagnostic" width="960">
+</p>
+
+<p align="center">
+  <img src="./docs/assets/v02_depth_and_r_duality.svg" alt="GhostLoop v0.2 Cross-Architecture Depth and Pass Duality across 0%, 75%, and 90% Linear Attention" width="960">
+</p>
 
 ---
 
@@ -24,18 +51,18 @@ The exported checkpoint is a **100% standard HuggingFace BF16 model**: **zero ex
 - **Use GhostLoop when**: SFT has **high initial distribution shock** (`Step-0 val_ce ≥ 1.2`)—specifically (1) multi-step reasoning on Hybrid SSMs (`Granite-4.0-H`) for free recurrent depth gains, (2) zero-replay continual multi-skill stacking (`A → B`), or (3) structured tool-calling SFT at low LR (`lr=1.5e-6`) where suppressing English chat spillover matters.
   - **How to measure `Step-0 val_ce` in 30 seconds**: run `ghostloop-train ... --freeze-steps 1 --epochs 0.01` on your data; the first logged line `Step 0 val_ce_p1=` is the exact threshold (also saved in `train_meta.json` → `val_history[0]`).
 - **Skip GhostLoop when**: Initial shock is low (`val_ce < 0.8`, e.g. in-distribution math—standard `Pure` SFT is faster and equally strong), or you need intra-template semantic refusal with zero negative examples (add negative data; weight anchoring alone cannot separate Ring 1).
-- **Cost (Training vs. Inference)**: **Inference overhead is `0%`**. **One-time training** takes **`1.30×–1.84×`** wall-clock time vs. `Pure` SFT (`~0.8–1.0 GPU·h` for full 8-arm L3; `~1.3–1.6 GPU·h` for full 10-arm L4 on `1× A100-40GB`). Full-parameter 1.5B FP32+AdamW training targets an **A100-40GB class GPU** (measured `28.91 GiB` alloc / `29.29 GiB` reserved at `B=16, T=576`, only `+0.07 GiB` above `Pure` SFT; 32 GB is an unverified theoretical floor with ~2 GiB headroom; 16/24 GB GPUs OOM on full-parameter training—use `--mode lora` or `quickstart_api.py` on 24 GB cards).
+- **Cost (Training vs. Inference)**: **Inference overhead is `0%`**. With the v0.2 engine, **one-time training** takes only **`+14.7%`** wall-clock time for `--preset surgical` (`K=1, R=1`) and **`1.29×`** step time for `--preset reasoning` (`K=8, R=3`, `1.43×` faster than v0.1). Full-parameter 1.5B FP32+AdamW training targets an **A100-40GB class GPU** (measured `24.5–25.7 GiB` alloc / `26.5 GiB` reserved at `B=16, T=576` in v0.2; 32 GB is an unverified theoretical floor; 16/24 GB GPUs OOM on full-parameter training—use `--mode lora` or `quickstart_api.py` on 24 GB cards).
 
 ```mermaid
 flowchart LR
-    subgraph Train["Training Only (+0.01% aux params · 2-Phase Schedule · 1.30x-1.84x train time)"]
+    subgraph Train["Training Only (0.0005%-0.01% aux params · 2-Phase Schedule · 1.15x-1.29x train time)"]
         direction LR
         P1["Pass 1: Full N-Layer Backbone"] --> H["Exact FP32 Triton Entropy<br/>(zero [B,T,V] alloc)"]
-        H -- "High-entropy tokens<br/>(up to 3 extra passes)" --> TL["Shared Last-8 Layers<br/>with tanh(alpha) gates"]
+        H -- "High-entropy tokens<br/>(up to R extra passes)" --> TL["Shared Last-K Layers<br/>with tanh(alpha) gates"]
         TL --> ME["Symmetric Multi-Exit CE<br/>(Pass-1 + Loop-Exit)"]
         P1 --> ME
     end
-    Train -- "Discard 0.01% scaffolding<br/>after training" --> Export["100% Standard HF Weights<br/>0 extra params · 0 extra latency · Native vLLM"]
+    Train -- "Discard temporary scaffolding<br/>after training" --> Export["100% Standard HF Weights<br/>0 extra params · 0 extra latency · Native vLLM"]
 ```
 
 | Method Family | Extra Inference Cost | Architectural Change | Mechanism & Continual / Surgical Behavior |
@@ -48,10 +75,10 @@ flowchart LR
 1. **Phase 1 — 80-Step Frozen Shock Absorber (`lr_backbone = 0`)**: Backbone weights stay bit-for-bit frozen while only the `~0.01%` auxiliary parameters (zero-init pass embeddings, zero-init gates, and cloned tail RMSNorms) adapt (`aux_lr = 2.5e-3`), absorbing the steepest initial distribution shock (e.g., dropping `val_ce` from `3.22 → 0.70`) before backbone parameters move.
 2. **Phase 2 — Unfrozen Symmetric Multi-Exit SFT**: The full backbone unfreezes under a `1.0 : 0.35` (~`74% : 26%`) blend of loop-exit CE and straight-out Pass-1 CE (annealing from Top-$k$ routing to absolute entropy threshold $\tau_H = 0.15$ nats). Weight sharing across tail passes anchors tail-layer drift without hurting single-pass export.
 
-**Architecture Compatibility (`v0.1.0`):**
-- **End-to-End Verified**: `Qwen2.5` (`1.5B-Base/Instruct`), `Qwen3` (`1.7B`), and hybrid Mamba-2 `IBM Granite-4.0-H` (`1B`, auto-patched with exact Tensor-Core einsum SSD).
-- **Interface-Compatible (Unverified End-to-End)**: Decoder models exposing `model.model.{embed_tokens, layers, norm}`, `model.lm_head`, `input_layernorm`, `post_attention_layernorm`, `self_attn`, and `mlp` (e.g., `Llama`, `Mistral`). Note: for sliding-window models (`sliding_window` enabled), GhostLoop builds a standard causal mask and emits a runtime warning—verify Step-0 equivalence if training sequences exceed `sliding_window`.
-- **Not Supported in `v0.1.0`** (raises early `NotImplementedError`): `GPT-2` / `OPT` layouts and native `Qwen3.5` Gated DeltaNet (`linear_attn`, validated on a separate pilot branch and planned for a future release).
+**Architecture Compatibility (`v0.2.0`):**
+- **End-to-End Verified**: `Qwen2.5` (`1.5B-Base/Instruct`), `Qwen3` (`1.7B`), native `Qwen3.5` (`0.8B` hybrid Gated DeltaNet `linear_attn` + zero-centered RMSNorm + 3D MRoPE, verified Step-0 `0.000e+00`), and hybrid Mamba-2 `IBM Granite-4.0-H` (`1B`, auto-patched with `@torch.compile` exact Tensor-Core einsum SSD).
+- **Interface-Compatible (Unverified End-to-End)**: Decoder models exposing `{embed_tokens, layers, norm}`, `lm_head`, `input_layernorm`, `post_attention_layernorm`, (`self_attn`, `mamba`, or `linear_attn`), and (`mlp` or `shared_mlp`) (e.g., `Llama`, `Mistral`). Note: for sliding-window models (`sliding_window` enabled), GhostLoop builds a standard causal mask and emits a runtime warning—verify Step-0 equivalence if training sequences exceed `sliding_window`.
+- **Not Supported** (raises early `NotImplementedError`): `GPT-2` / `OPT` layouts.
 
 ---
 
@@ -131,9 +158,10 @@ Starting from a model that has mastered **Skill A** (strict compact JSON math `{
 
 | Scenario | Initial Shock (`Step-0 val_ce`) | Recommendation | Evidence |
 | :--- | :---: | :--- | :--- |
-| **Hybrid SSM / Linear-Attn** (`Granite-4.0-H`; pilot `Qwen3.5`) multi-step reasoning SFT | High (`≥ 1.2`) | **Strongly Recommended** | `+8q` / `+6.7` over Pure, `+4q` / `+3.0` over Adapter, `KL -47.9%` *(note Granite OOD Math `-1.41 pp` vs Pure, `+1.14 pp` vs Adapter)* |
-| **Zero-Replay Continual Multi-Skill SFT (`A → B`)** on Transformers | High (`≥ 1.2`) | **Strongly Recommended** | Strongly beats `Pure` & `LoRA` on Skill-A survival; two-stage ranks #1 on Native Math (`51.42%`) & Non-Math (`73.46%`). *(At shared start `5e-6`, `Adapter` edges raw Skill-A acc `55.04/68.70` vs `54.36/64.80`, at `-4.06 pp` lower Native Math vs GhostLoop / `-5.08 pp` vs Stage-A start.)* |
-| **Protocol / Tool-Calling / Structured SFT** needing low chat spillover | High (`≥ 1.2`) | **Recommended** (`lr=1.5e-6`) | 8× lower Ring-2 spillover vs `Pure (lr=1.5e-6)` (`0.5% [2/400] vs 4.0%`) & higher target Exact |
+| **Hybrid SSM / Linear-Attn** (`Granite-4.0-H`, native `Qwen3.5`) multi-step reasoning SFT | High (`≥ 1.2`) | **`--preset reasoning`** (`K≈2×interval, R=3`) or **`--preset hybrid_full`** | `Qwen3.5 K=8,R=3`: `+8q` (`349`), `K=24` OOD `> Base`; `Granite K=16,R=3`: `+14q` (`335`), `K=40` `Extreme +6.67 pp` & OOD `> Pure` |
+| **Full-Attention** (`Qwen2.5`, `Qwen3`) multi-step algorithmic reasoning SFT | High (`≥ 1.2`) | **`--preset reasoning`** (`K=8, R=3`) | Beats `K=1, R=1` on `5/5` Instruct (`p=0.023`), `8/8` Pooled (`p=0.0044`), and `Qwen3-1.7B`; cuts `KL(MATH-500)` `-17.5%` (`p=1.8e-5`) |
+| **Zero-Replay Continual Multi-Skill SFT (`A → B`)** on Full-Attention | High (`≥ 1.2`) | **`--preset surgical`** (`K=1, R=1`) + `Reset` | `lr=3e-6`: `57.85% > start`; `lr=5e-6` 3-seed: `56.28%` vs `K=8 53.98%` (`p=0.037`), `KL_ZH -75.3%`; 3+ stage chains: add `--init-aux-mode sync_norm` |
+| **Protocol / Tool-Calling / Pure-Format SFT** on Full-Attention | High (`≥ 1.2`) | **`--preset surgical`** (`K=1, R=1`) | L3 `1.5e-6`: **`0.00%`** R2 spillover (`0/400`); L3 `3e-6` 3-seed: **`32.0%`** vs `Pure 58.6%` (`p=0.015`); L1 `2.5e-6`: **`8.8%`** vs `K=8 26.4%` |
 | **Low-Shock In-Distribution Math SFT** (e.g. `NuminaMath-CoT 10K` on Qwen2.5) | Low (`~0.58`) | **Use Standard `Pure` SFT** | Little shock to absorb; `Pure` matches or beats scaffolding on OOD/NonMath |
 | **Pure Semantic Refusal Inside Identical Trigger Wrapper** (Ring 1, zero negatives) | Any | **Add Negative Data** | Weight anchoring alone cannot separate Ring 1 without negative samples |
 | **Over-Trained Easy Syntax SFT** (high LR `7e-6` / `1.5ep` on compact JSON v2) | High (`1.35`) | **Lower LR** (`1.5e-6–3e-6`) | Excessive steps break cross-lingual isolation and widen Pass-1 export gap |
@@ -147,7 +175,7 @@ Starting from a model that has mastered **Skill A** (strict compact JSON math `{
   - **Full-param `GhostLoop` (Phase-2 unfrozen `optimizer.step()`, `B=16, T=576`)**: **`28.91 GiB` allocated / `29.29 GiB` reserved** *(Phase-1 frozen warmup: `14.95 / 15.12 GiB`; compared to `Pure` SFT `28.84 / 29.33 GiB` — GhostLoop adds only `+0.07 GiB`)*.
   - **Toy full-param `GhostLoop` (`B=4, T=256`, unfrozen `optimizer.step()`)**: **`28.80 GiB` allocated / `29.40 GiB` reserved** *(because FP32 weights + grads + AdamW `m, v` consume `~23 GiB` independent of batch size)*.
   - **Target GPU**: **A100-40GB class** for full-parameter 1.5B training *(32 GB is a theoretical floor with ~2 GiB headroom, unverified end-to-end; do not attempt full-parameter training on 16/24 GB GPUs)*. For 24 GB GPUs (RTX 3090/4090), `--mode lora` keeps the frozen base in BF16 and uses **`17.80 GiB` alloc / `18.53 GiB` reserved** at `B=16, T=576`.
-- **Training Time Overhead**: **`1.30×–1.84×`** wall-clock time vs. `Pure` SFT (`1.30×` on 40L Granite Dual-420; `1.59×–1.84×` on 28L Qwen2.5), with **`0%` extra inference latency** after export.
+- **Training Time Overhead (v0.2 Optimized Engine)**: **`+14.7%`** total wall-clock time for `--preset surgical` (`K=1, R=1`: `156s` vs `Pure 136s`), **`1.29×`** step time for `K=8, R=3` (`1.43×` faster than v0.1, peak VRAM dropped `30.0 → 25.7 GiB`), and **`1.23×–1.45×`** faster on `Granite-4.0-H` (`K=8..40`) via `@torch.compile` einsum SSD, with **`0%` extra inference latency** after export.
 - **Verified Reference Stack** (exact pins archived in [`requirements/verified.txt`](./requirements/verified.txt)): `Python 3.12.3`, `CUDA 12.8`, `PyTorch 2.11.0+cu128`, `Triton 3.6.0`, `transformers 5.12.1` (with `create_causal_mask` `cache_position` compatibility backported for `transformers>=4.56.0`), `peft 0.20.0`, `datasets 4.8.4`, `huggingface_hub 1.33.0`, and `vLLM 0.32.0` (in a dedicated eval venv).
 
 > **Install from source only — do NOT run `pip install ghostloop`**: `ghostloop` on PyPI is an unrelated third-party package. This repository's distribution name is `ghostloop-lm` (still imported as `import ghostloop`, CLI `ghostloop-train`).
@@ -201,23 +229,29 @@ ghostloop-train \
 
 **Success indicator & export verification**: Look for `[ghostloop:...] DONE in ... | Standard HF exported to runs/smoke_toy/standard_hf`, plus `train_meta.json` and `standard_hf/model.safetensors`. Reload cleanly via standard `AutoModelForCausalLM.from_pretrained("runs/smoke_toy/standard_hf")`.
 
-### 2. Fine-Tune a Supported HuggingFace Model on Your Own Data (`TailLoop-v1` Default)
+### 2. Fine-Tune a Supported HuggingFace Model on Your Own Data (`--preset` Selection)
 > **Bring your own JSONL files**: `data/` is excluded by `.gitignore`, so replace `data/train.jsonl` and `data/val.jsonl` below with your own files (each line requires non-empty `{"prompt": "...", "solution": "..."}`; invalid lines fail fast with line numbers). To test without preparing data, use §1 above.
 
 ```bash
+# Surgical / Format / Tool-Calling / Continual SFT on Full-Attention (K=1, R=1, +14.7% train time):
 ghostloop-train \
   --model Qwen/Qwen2.5-1.5B-Instruct \
-  --train-file data/train.jsonl \
-  --val-file data/val.jsonl \
-  --out runs/my_ghostloop_run \
-  --mode ghostloop \
-  --backbone-lr 3e-6 \
-  --epochs 1.0 \
-  --batch-size 16 \
-  --max-len 576
+  --train-file data/train.jsonl --val-file data/val.jsonl \
+  --out runs/my_surgical_run --mode ghostloop --preset surgical \
+  --backbone-lr 1.5e-6 --epochs 1.0 --batch-size 16 --max-len 576
+
+# Multi-Step Algorithmic Reasoning (Full-Attn -> K=8,R=3; Qwen3.5 -> K=8,R=3; Granite -> K=16,R=3):
+ghostloop-train \
+  --model Qwen/Qwen2.5-1.5B-Instruct \
+  --train-file data/train.jsonl --val-file data/val.jsonl \
+  --out runs/my_reasoning_run --mode ghostloop --preset reasoning \
+  --backbone-lr 3e-6 --epochs 1.0 --batch-size 16 --max-len 576
+
+# Unsure which regime? Use `--preset auto` and inspect `[ghostloop:diag]` at Step 80!
+# Omitting `--preset` preserves v0.1 backward-compatible defaults (`K=8, R=3`).
 ```
 
-At the end of training, GhostLoop discards the `~0.01%` scaffolding and exports a **100% standard HuggingFace BF16 model** to `runs/my_ghostloop_run/standard_hf/`. Switch `--mode` between `pure`, `adapter`, `lora`, and `ghostloop` for paired ablations.
+At the end of training, GhostLoop discards the temporary scaffolding and exports a **100% standard HuggingFace BF16 model** to `.../standard_hf/`. For 3+ stage continual chains where scaffolding persistence is explicitly desired, pass `--init-aux-ckpt prev_stage/aux_scaffolding.pt --init-aux-mode sync_norm` (for 2-stage chains, default fresh `Reset` is cleanest). Switch `--mode` between `pure`, `adapter`, `lora`, and `ghostloop` for paired ablations.
 
 ### 3. Python API Quickstart (Asserts Step-0 Identity & Backward Gradients)
 Runs strict assertions verifying `max |h_ghost - h_std| == 0.0` at Step 0 and non-zero finite backward gradients on both scaffolding gates and backbone (`batch_size=1`, friendly for 24 GB GPUs; exits non-zero on failure):
@@ -278,11 +312,13 @@ GhostLoop/
 ├── requirements/
 │   └── verified.txt                # Exact verified CUDA 12.8 training stack pins
 ├── results/
-│   ├── surgical_20261130/          # Machine-verified JSON summaries for Experiments 1–4 (Pareto, L3, L4, Granite L3)
-│   └── published_runs/             # Machine-verified JSON summaries for Qwen2.5 (8-seed), Qwen3-1.7B & Granite Dual-420
+│   ├── surgical_20261130/          # v0.1 machine-verified JSON summaries for Experiments 1–4 (Pareto, L3, L4, Granite L3)
+│   ├── published_runs/             # v0.1 machine-verified JSON summaries for Qwen2.5 (8-seed), Qwen3-1.7B & Granite Dual-420
+│   └── v0.2_depth_reuse/           # v0.2 machine-verified JSON summaries (56 files: K×R sweeps, Qwen3.5 GDN, Topic B, v0.1 parity)
 ├── docs/
-│   ├── TECHNICAL_REPORT.md         # Full technical report (all architectures, 10-arm Pareto, failed ablations)
-│   └── assets/                     # Vector SVG figures (Pillar 1 SSM/Anchor, L3/L4 Pareto, 10-arm & Granite L3)
+│   ├── V02_EXPLORATION_REPORT.md   # v0.2 full report (2D Architecture × Task Law, v0.1 parity, lifecycle & systems speedups)
+│   ├── TECHNICAL_REPORT.md         # v0.1 technical report (all architectures, 10-arm Pareto, failed ablations)
+│   └── assets/                     # Vector SVG figures (v0.1 & v0.2 full figure suite)
 ├── .github/workflows/ci.yml        # Automated bash -n, py_compile, ruff & CPU pytest CI
 ├── README.md                       # English documentation
 ├── README_ZH.md                    # Chinese documentation

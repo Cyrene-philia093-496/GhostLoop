@@ -28,7 +28,7 @@ def eval_model_vllm(
     gpu_mem: float = 0.85,
 ) -> dict:
     t1 = time.perf_counter()
-    llm = LLM(
+    llm_kw: dict = dict(
         model=mpath,
         dtype='bfloat16',
         gpu_memory_utilization=gpu_mem,
@@ -36,6 +36,15 @@ def eval_model_vllm(
         enforce_eager=False,
         disable_log_stats=True,
     )
+    cfg_p = Path(mpath) / 'config.json'
+    if cfg_p.exists():
+        try:
+            if json.loads(cfg_p.read_text(encoding='utf-8')).get('model_type') == 'qwen3_5':
+                llm_kw['limit_mm_per_prompt'] = {'image': 0, 'video': 0}
+                llm_kw['enforce_eager'] = True
+        except Exception:
+            pass
+    llm = LLM(**llm_kw)
     rec: dict = dict(path=mpath)
     for bname, rows, prefix, mnew, is_m5 in benches:
         tb = time.perf_counter()

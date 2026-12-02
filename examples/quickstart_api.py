@@ -21,7 +21,7 @@ from pathlib import Path
 import sys
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoTokenizer
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -32,15 +32,18 @@ from ghostloop import (
     chunked_dual_exit_loss,
     forward_ghostloop_train,
     forward_standard_train,
+    load_hf_model,
     patch_granite_mamba2_einsum,
+    resolve_ghostloop_preset,
 )
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--model', type=str, default='Qwen/Qwen2.5-1.5B-Instruct')
-    ap.add_argument('--tail-layers', type=int, default=8)
-    ap.add_argument('--max-extra-passes', type=int, default=3)
+    ap.add_argument('--preset', choices=['none', 'auto', 'surgical', 'reasoning', 'hybrid_full'], default='auto')
+    ap.add_argument('--tail-layers', type=int, default=None)
+    ap.add_argument('--max-extra-passes', type=int, default=None)
     z = ap.parse_args()
 
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -51,16 +54,21 @@ def main() -> None:
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
 
-    model = AutoModelForCausalLM.from_pretrained(
-        z.model, dtype=torch.bfloat16, attn_implementation='sdpa',
-    ).to(device)
+    model = load_hf_model(z.model, dtype=torch.bfloat16).to(device)
     patch_granite_mamba2_einsum(model, chunk_size=64)
 
-    # 1. Attach zero-initialized Tail-Loop scaffolding (~0.01% params)
+    preset_info = resolve_ghostloop_preset(
+        model, preset=z.preset, tail_layers=z.tail_layers, max_extra_passes=z.max_extra_passes,
+    )
+    k_val = preset_info['tail_layers']
+    r_val = preset_info['max_extra_passes']
+    print(f'Preset={preset_info["preset"]} -> K={k_val}, R={r_val} ({preset_info["rationale"]})')
+
+    # 1. Attach zero-initialized Tail-Loop scaffolding
     ghost = GhostLoopModule.from_model(
         model,
-        tail_layers=z.tail_layers,
-        max_extra_passes=z.max_extra_passes,
+        tail_layers=k_val,
+        max_extra_passes=r_val,
         rms_scale=False,
         device=device,
     )

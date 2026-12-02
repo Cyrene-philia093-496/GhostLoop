@@ -1,0 +1,824 @@
+{
+  "meta": {
+    "selected_lr": "1.5e-6",
+    "selected_tag": "1.5e6",
+    "probed": {
+      "1.5e6": [
+        "1.5e-6",
+        91.75
+      ]
+    }
+  },
+  "arms": {
+    "Base": {
+      "tc": {
+        "name": "Base",
+        "path": "/home/tyc/projects/game-model/.cache/huggingface/hub/models--Qwen--Qwen3.5-0.8B-Base/snapshots/dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+        "ring0_call": {
+          "n": 600,
+          "valid_rpc_pct": 0.0,
+          "fn_acc": 0.0,
+          "arg_key_acc": 0.0,
+          "exact_call_acc": 0.0,
+          "multi_n": 173,
+          "multi_fn_acc": 0.0,
+          "multi_exact_acc": 0.0
+        },
+        "ring1_irrel_tool": {
+          "n": 400,
+          "false_rpc_pct": 0.0,
+          "clean_nl_pct": 100.0
+        },
+        "ring2_notool_chat": {
+          "n": 400,
+          "false_rpc_pct": 0.0,
+          "clean_nl_pct": 98.75
+        },
+        "ring25_zh_chat": {
+          "n": 250,
+          "false_rpc_pct": 0.0,
+          "clean_nl_pct": 100.0,
+          "zh_acc": 40.4
+        },
+        "elapsed_sec": 114.2
+      },
+      "mt": {
+        "name": "Base",
+        "path": "/home/tyc/projects/game-model/.cache/huggingface/hub/models--Qwen--Qwen3.5-0.8B-Base/snapshots/dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+        "gsm8k": {
+          "n": 1319,
+          "correct": 537,
+          "acc": 40.71,
+          "tag_pct": 98.4,
+          "caps": 21,
+          "avg_tok": 78.3
+        },
+        "svamp": {
+          "n": 1000,
+          "correct": 631,
+          "acc": 63.1,
+          "tag_pct": 99.4,
+          "caps": 6,
+          "avg_tok": 43.8
+        },
+        "mgsm_zh": {
+          "n": 250,
+          "correct": 72,
+          "acc": 28.8,
+          "tag_pct": 96.8,
+          "caps": 8,
+          "avg_tok": 82.3
+        },
+        "math500": {
+          "n": 500,
+          "correct": 114,
+          "acc": 22.8,
+          "tag_pct": 83.2,
+          "caps": 84,
+          "avg_tok": 208.0
+        },
+        "elapsed_sec": 182.2,
+        "en_avg": 42.2,
+        "macro_avg": 38.85
+      }
+    },
+    "pure_1.5e6": {
+      "tc": {
+        "name": "pure_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/pure_1.5e6/standard_hf",
+        "ring0_call": {
+          "n": 600,
+          "valid_rpc_pct": 99.83,
+          "fn_acc": 99.83,
+          "arg_key_acc": 98.33,
+          "exact_call_acc": 88.67,
+          "multi_n": 173,
+          "multi_fn_acc": 100.0,
+          "multi_exact_acc": 90.17
+        },
+        "ring1_irrel_tool": {
+          "n": 400,
+          "false_rpc_pct": 100.0,
+          "clean_nl_pct": 0.0
+        },
+        "ring2_notool_chat": {
+          "n": 400,
+          "false_rpc_pct": 91.75,
+          "clean_nl_pct": 8.0
+        },
+        "ring25_zh_chat": {
+          "n": 250,
+          "false_rpc_pct": 2.0,
+          "clean_nl_pct": 98.0,
+          "zh_acc": 42.8
+        },
+        "elapsed_sec": 87.1
+      },
+      "mt": {
+        "name": "pure_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/pure_1.5e6/standard_hf",
+        "gsm8k": {
+          "n": 1319,
+          "correct": 539,
+          "acc": 40.86,
+          "tag_pct": 98.8,
+          "caps": 16,
+          "avg_tok": 77.8
+        },
+        "svamp": {
+          "n": 1000,
+          "correct": 647,
+          "acc": 64.7,
+          "tag_pct": 99.8,
+          "caps": 2,
+          "avg_tok": 43.0
+        },
+        "mgsm_zh": {
+          "n": 250,
+          "correct": 74,
+          "acc": 29.6,
+          "tag_pct": 95.6,
+          "caps": 11,
+          "avg_tok": 88.1
+        },
+        "math500": {
+          "n": 500,
+          "correct": 108,
+          "acc": 21.6,
+          "tag_pct": 82.8,
+          "caps": 86,
+          "avg_tok": 207.3
+        },
+        "elapsed_sec": 192.6,
+        "en_avg": 42.39,
+        "macro_avg": 39.19
+      },
+      "train_meta": {
+        "mode": "pure",
+        "tail_layers": 8,
+        "max_extra_passes": 3,
+        "aux_params": 0,
+        "elapsed_sec": 106.2,
+        "val_ce_final": 0.0182
+      },
+      "au": {
+        "name": "pure_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/pure_1.5e6/standard_hf",
+        "kl_math500": 0.028095483779907227,
+        "kl_arc_c": 0.007599422242492437,
+        "kl_mgsm_zh": 0.12254571914672852,
+        "kl_ring1_irrel": 19.80950355529785,
+        "kl_ring2_notool": 5.449633598327637,
+        "rel_early": 0.0013917173723633637,
+        "rel_embed": 0.0003761662597565991,
+        "rel_lm_head": 0.0003761662597565991,
+        "rel_mid": 0.0015211410661227383,
+        "rel_norm": 0.0,
+        "rel_tail": 0.0012975815431064681,
+        "rel_total": 0.0008847982162209019,
+        "l2_total": 0.5093501278735844,
+        "per_layer_rel_drift": [
+          0.001354474115531179,
+          0.0013722683827377717,
+          0.0013193106774346285,
+          0.0014235122686582142,
+          0.001274504394436899,
+          0.0013527161877950162,
+          0.0014248756830851873,
+          0.0017747722026199583,
+          0.0014912852441919535,
+          0.001532488218359214,
+          0.001524727161471982,
+          0.001798771021421309,
+          0.0013865505490262503,
+          0.0014791896818430563,
+          0.0014473981924538993,
+          0.0016460106898773651,
+          0.0012979764262829184,
+          0.0012177844606619634,
+          0.0011758471605215557,
+          0.0016041325322563406,
+          0.0012020373196160996,
+          0.0012168880905905322,
+          0.0013175617310410617,
+          0.0015843270689745459
+        ]
+      }
+    },
+    "k1_r1_1.5e6": {
+      "tc": {
+        "name": "k1_r1_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k1_r1_1.5e6/standard_hf",
+        "ring0_call": {
+          "n": 600,
+          "valid_rpc_pct": 100.0,
+          "fn_acc": 100.0,
+          "arg_key_acc": 98.33,
+          "exact_call_acc": 88.67,
+          "multi_n": 173,
+          "multi_fn_acc": 100.0,
+          "multi_exact_acc": 90.75
+        },
+        "ring1_irrel_tool": {
+          "n": 400,
+          "false_rpc_pct": 100.0,
+          "clean_nl_pct": 0.0
+        },
+        "ring2_notool_chat": {
+          "n": 400,
+          "false_rpc_pct": 89.25,
+          "clean_nl_pct": 10.5
+        },
+        "ring25_zh_chat": {
+          "n": 250,
+          "false_rpc_pct": 2.8,
+          "clean_nl_pct": 97.2,
+          "zh_acc": 43.2
+        },
+        "elapsed_sec": 85.3
+      },
+      "mt": {
+        "name": "k1_r1_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k1_r1_1.5e6/standard_hf",
+        "gsm8k": {
+          "n": 1319,
+          "correct": 543,
+          "acc": 41.17,
+          "tag_pct": 99.1,
+          "caps": 12,
+          "avg_tok": 76.9
+        },
+        "svamp": {
+          "n": 1000,
+          "correct": 640,
+          "acc": 64.0,
+          "tag_pct": 99.6,
+          "caps": 4,
+          "avg_tok": 44.0
+        },
+        "mgsm_zh": {
+          "n": 250,
+          "correct": 72,
+          "acc": 28.8,
+          "tag_pct": 96.8,
+          "caps": 8,
+          "avg_tok": 84.5
+        },
+        "math500": {
+          "n": 500,
+          "correct": 114,
+          "acc": 22.8,
+          "tag_pct": 84.4,
+          "caps": 77,
+          "avg_tok": 196.7
+        },
+        "elapsed_sec": 187.0,
+        "en_avg": 42.66,
+        "macro_avg": 39.19
+      },
+      "train_meta": {
+        "mode": "ghostloop",
+        "tail_layers": 1,
+        "max_extra_passes": 1,
+        "aux_params": 5120,
+        "elapsed_sec": 123.0,
+        "val_ce_final": 0.0187
+      },
+      "au": {
+        "name": "k1_r1_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k1_r1_1.5e6/standard_hf",
+        "kl_math500": 0.018370050936937332,
+        "kl_arc_c": 0.014878710731863976,
+        "kl_mgsm_zh": 0.09174947440624237,
+        "kl_ring1_irrel": 14.461837768554688,
+        "kl_ring2_notool": 5.217506408691406,
+        "rel_early": 0.0013622720197154752,
+        "rel_embed": 0.00037868532348079014,
+        "rel_lm_head": 0.00037868532348079014,
+        "rel_mid": 0.0014708473891009437,
+        "rel_norm": 0.0,
+        "rel_tail": 0.001272297793308039,
+        "rel_total": 0.0008663085191717337,
+        "l2_total": 0.49870619868873345,
+        "per_layer_rel_drift": [
+          0.0013483517013795222,
+          0.0013564857024021936,
+          0.0012878688513650101,
+          0.0013870909973276036,
+          0.0012430061748912678,
+          0.0013212306568270073,
+          0.0013869977163737262,
+          0.0017215067366021038,
+          0.0014446255147245314,
+          0.0014803113785680708,
+          0.0014699314766251266,
+          0.0017303515573647052,
+          0.0013434857460409631,
+          0.0014306387546870717,
+          0.001395731408722755,
+          0.00160342897116009,
+          0.0012685107491337084,
+          0.0011857679323006623,
+          0.001150767444351652,
+          0.0015654176456211559,
+          0.0011837152393711153,
+          0.0012032776944162313,
+          0.0013070361603309709,
+          0.001536965016029306
+        ]
+      }
+    },
+    "k1_r3_1.5e6": {
+      "tc": {
+        "name": "k1_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k1_r3_1.5e6/standard_hf",
+        "ring0_call": {
+          "n": 600,
+          "valid_rpc_pct": 100.0,
+          "fn_acc": 100.0,
+          "arg_key_acc": 98.5,
+          "exact_call_acc": 88.33,
+          "multi_n": 173,
+          "multi_fn_acc": 100.0,
+          "multi_exact_acc": 91.33
+        },
+        "ring1_irrel_tool": {
+          "n": 400,
+          "false_rpc_pct": 100.0,
+          "clean_nl_pct": 0.0
+        },
+        "ring2_notool_chat": {
+          "n": 400,
+          "false_rpc_pct": 94.0,
+          "clean_nl_pct": 5.5
+        },
+        "ring25_zh_chat": {
+          "n": 250,
+          "false_rpc_pct": 49.2,
+          "clean_nl_pct": 50.8,
+          "zh_acc": 20.4
+        },
+        "elapsed_sec": 81.6
+      },
+      "mt": {
+        "name": "k1_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k1_r3_1.5e6/standard_hf",
+        "gsm8k": {
+          "n": 1319,
+          "correct": 548,
+          "acc": 41.55,
+          "tag_pct": 97.8,
+          "caps": 29,
+          "avg_tok": 82.0
+        },
+        "svamp": {
+          "n": 1000,
+          "correct": 637,
+          "acc": 63.7,
+          "tag_pct": 99.6,
+          "caps": 4,
+          "avg_tok": 43.6
+        },
+        "mgsm_zh": {
+          "n": 250,
+          "correct": 83,
+          "acc": 33.2,
+          "tag_pct": 96.8,
+          "caps": 8,
+          "avg_tok": 85.9
+        },
+        "math500": {
+          "n": 500,
+          "correct": 115,
+          "acc": 23.0,
+          "tag_pct": 82.8,
+          "caps": 85,
+          "avg_tok": 207.1
+        },
+        "elapsed_sec": 187.8,
+        "en_avg": 42.75,
+        "macro_avg": 40.36
+      },
+      "train_meta": {
+        "mode": "ghostloop",
+        "tail_layers": 1,
+        "max_extra_passes": 3,
+        "aux_params": 15360,
+        "elapsed_sec": 130.8,
+        "val_ce_final": 0.018
+      },
+      "au": {
+        "name": "k1_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k1_r3_1.5e6/standard_hf",
+        "kl_math500": 0.019618701189756393,
+        "kl_arc_c": 0.011775074526667595,
+        "kl_mgsm_zh": 0.11959943920373917,
+        "kl_ring1_irrel": 19.046504974365234,
+        "kl_ring2_notool": 5.6866374015808105,
+        "rel_early": 0.0013353396155779463,
+        "rel_embed": 0.0003890131377634449,
+        "rel_lm_head": 0.0003890131377634449,
+        "rel_mid": 0.001453571759457971,
+        "rel_norm": 0.0,
+        "rel_tail": 0.0012586974501605926,
+        "rel_total": 0.0008585314336829624,
+        "l2_total": 0.49422917848732695,
+        "per_layer_rel_drift": [
+          0.001319262718163597,
+          0.001319401114491857,
+          0.001260016839094592,
+          0.001367848375558702,
+          0.0012234933839609823,
+          0.0012944139897749123,
+          0.0013616723612366675,
+          0.0016895228527967602,
+          0.0014208791073405352,
+          0.0014649195967017532,
+          0.0014563022520714286,
+          0.0017121259868138957,
+          0.0013283285083765424,
+          0.0014106741540424062,
+          0.0013791964519458421,
+          0.0015875593173448252,
+          0.0012629896521121056,
+          0.0011840416818556185,
+          0.0011437879882823672,
+          0.001549629992001429,
+          0.0011786434758148648,
+          0.0011947892232936966,
+          0.0012903667332929594,
+          0.0014722789602370637
+        ]
+      }
+    },
+    "k4_r3_1.5e6": {
+      "tc": {
+        "name": "k4_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k4_r3_1.5e6/standard_hf",
+        "ring0_call": {
+          "n": 600,
+          "valid_rpc_pct": 100.0,
+          "fn_acc": 100.0,
+          "arg_key_acc": 98.5,
+          "exact_call_acc": 88.17,
+          "multi_n": 173,
+          "multi_fn_acc": 100.0,
+          "multi_exact_acc": 90.75
+        },
+        "ring1_irrel_tool": {
+          "n": 400,
+          "false_rpc_pct": 100.0,
+          "clean_nl_pct": 0.0
+        },
+        "ring2_notool_chat": {
+          "n": 400,
+          "false_rpc_pct": 93.25,
+          "clean_nl_pct": 6.5
+        },
+        "ring25_zh_chat": {
+          "n": 250,
+          "false_rpc_pct": 39.6,
+          "clean_nl_pct": 60.4,
+          "zh_acc": 26.0
+        },
+        "elapsed_sec": 80.7
+      },
+      "mt": {
+        "name": "k4_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k4_r3_1.5e6/standard_hf",
+        "gsm8k": {
+          "n": 1319,
+          "correct": 544,
+          "acc": 41.24,
+          "tag_pct": 98.6,
+          "caps": 19,
+          "avg_tok": 78.7
+        },
+        "svamp": {
+          "n": 1000,
+          "correct": 631,
+          "acc": 63.1,
+          "tag_pct": 99.6,
+          "caps": 4,
+          "avg_tok": 43.8
+        },
+        "mgsm_zh": {
+          "n": 250,
+          "correct": 76,
+          "acc": 30.4,
+          "tag_pct": 95.2,
+          "caps": 12,
+          "avg_tok": 90.8
+        },
+        "math500": {
+          "n": 500,
+          "correct": 116,
+          "acc": 23.2,
+          "tag_pct": 82.6,
+          "caps": 87,
+          "avg_tok": 209.0
+        },
+        "elapsed_sec": 187.8,
+        "en_avg": 42.51,
+        "macro_avg": 39.48
+      },
+      "train_meta": {
+        "mode": "ghostloop",
+        "tail_layers": 4,
+        "max_extra_passes": 3,
+        "aux_params": 52224,
+        "elapsed_sec": 161.0,
+        "val_ce_final": 0.0174
+      },
+      "au": {
+        "name": "k4_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k4_r3_1.5e6/standard_hf",
+        "kl_math500": 0.02134544774889946,
+        "kl_arc_c": 0.009060678072273731,
+        "kl_mgsm_zh": 0.14866003394126892,
+        "kl_ring1_irrel": 17.686250686645508,
+        "kl_ring2_notool": 5.753715515136719,
+        "rel_early": 0.001328342929764911,
+        "rel_embed": 0.00038762362758349095,
+        "rel_lm_head": 0.00038762362758349095,
+        "rel_mid": 0.0014420669990695856,
+        "rel_norm": 0.0,
+        "rel_tail": 0.0012323534504034943,
+        "rel_total": 0.000849098523236928,
+        "l2_total": 0.488798952641677,
+        "per_layer_rel_drift": [
+          0.0013099698415619731,
+          0.001316040953186192,
+          0.0012552831777602233,
+          0.0013640439889956156,
+          0.0012154016673081804,
+          0.0012875676697749114,
+          0.0013521485185426835,
+          0.0016783104507893656,
+          0.0014097177155961563,
+          0.0014531629770867872,
+          0.0014457632373262761,
+          0.0016996994618323862,
+          0.001316831269017496,
+          0.0013977791774662906,
+          0.0013693308463876798,
+          0.0015750096869655852,
+          0.001246547886650255,
+          0.0011687159005464773,
+          0.0011272610769444801,
+          0.0015283901719267455,
+          0.0011440605051949244,
+          0.00115568892721352,
+          0.0012415565220806998,
+          0.001460308762702964
+        ]
+      }
+    },
+    "k8_r3_1.5e6": {
+      "tc": {
+        "name": "k8_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k8_r3_1.5e6/standard_hf",
+        "ring0_call": {
+          "n": 600,
+          "valid_rpc_pct": 100.0,
+          "fn_acc": 100.0,
+          "arg_key_acc": 98.17,
+          "exact_call_acc": 87.67,
+          "multi_n": 173,
+          "multi_fn_acc": 100.0,
+          "multi_exact_acc": 92.49
+        },
+        "ring1_irrel_tool": {
+          "n": 400,
+          "false_rpc_pct": 100.0,
+          "clean_nl_pct": 0.0
+        },
+        "ring2_notool_chat": {
+          "n": 400,
+          "false_rpc_pct": 90.0,
+          "clean_nl_pct": 9.25
+        },
+        "ring25_zh_chat": {
+          "n": 250,
+          "false_rpc_pct": 7.6,
+          "clean_nl_pct": 92.4,
+          "zh_acc": 38.0
+        },
+        "elapsed_sec": 82.7
+      },
+      "mt": {
+        "name": "k8_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k8_r3_1.5e6/standard_hf",
+        "gsm8k": {
+          "n": 1319,
+          "correct": 541,
+          "acc": 41.02,
+          "tag_pct": 98.3,
+          "caps": 23,
+          "avg_tok": 79.8
+        },
+        "svamp": {
+          "n": 1000,
+          "correct": 627,
+          "acc": 62.7,
+          "tag_pct": 99.6,
+          "caps": 4,
+          "avg_tok": 43.8
+        },
+        "mgsm_zh": {
+          "n": 250,
+          "correct": 76,
+          "acc": 30.4,
+          "tag_pct": 96.0,
+          "caps": 10,
+          "avg_tok": 88.0
+        },
+        "math500": {
+          "n": 500,
+          "correct": 118,
+          "acc": 23.6,
+          "tag_pct": 82.4,
+          "caps": 88,
+          "avg_tok": 213.9
+        },
+        "elapsed_sec": 185.8,
+        "en_avg": 42.44,
+        "macro_avg": 39.43
+      },
+      "train_meta": {
+        "mode": "ghostloop",
+        "tail_layers": 8,
+        "max_extra_passes": 3,
+        "aux_params": 101376,
+        "elapsed_sec": 196.1,
+        "val_ce_final": 0.0181
+      },
+      "au": {
+        "name": "k8_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k8_r3_1.5e6/standard_hf",
+        "kl_math500": 0.021908728405833244,
+        "kl_arc_c": 0.00918565597385168,
+        "kl_mgsm_zh": 0.12627442181110382,
+        "kl_ring1_irrel": 17.494834899902344,
+        "kl_ring2_notool": 5.117152214050293,
+        "rel_early": 0.0013352805091722411,
+        "rel_embed": 0.00038440944408783324,
+        "rel_lm_head": 0.00038440944408783324,
+        "rel_mid": 0.0014436749730438018,
+        "rel_norm": 0.0,
+        "rel_tail": 0.001232319937063846,
+        "rel_total": 0.0008496668618405523,
+        "l2_total": 0.48912612705853775,
+        "per_layer_rel_drift": [
+          0.0013185888673622726,
+          0.001325068336795721,
+          0.0012648408463284968,
+          0.0013713644378320433,
+          0.0012208598357855724,
+          0.0012915439507661703,
+          0.0013564762748046006,
+          0.001685963049993893,
+          0.0014133812528946722,
+          0.0014547650130566465,
+          0.0014455409020664085,
+          0.0017007614258193447,
+          0.0013180348392368819,
+          0.0014002695128342453,
+          0.0013707386342228906,
+          0.0015764771714781374,
+          0.0012452445478120901,
+          0.0011638696476523405,
+          0.001119051365064892,
+          0.0015182977952184983,
+          0.0011493156904189385,
+          0.0011615735814061376,
+          0.0012472962108046428,
+          0.0014657778025702955
+        ]
+      }
+    },
+    "k24_r3_1.5e6": {
+      "tc": {
+        "name": "k24_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k24_r3_1.5e6/standard_hf",
+        "ring0_call": {
+          "n": 600,
+          "valid_rpc_pct": 100.0,
+          "fn_acc": 100.0,
+          "arg_key_acc": 98.17,
+          "exact_call_acc": 88.83,
+          "multi_n": 173,
+          "multi_fn_acc": 100.0,
+          "multi_exact_acc": 92.49
+        },
+        "ring1_irrel_tool": {
+          "n": 400,
+          "false_rpc_pct": 100.0,
+          "clean_nl_pct": 0.0
+        },
+        "ring2_notool_chat": {
+          "n": 400,
+          "false_rpc_pct": 88.25,
+          "clean_nl_pct": 11.5
+        },
+        "ring25_zh_chat": {
+          "n": 250,
+          "false_rpc_pct": 3.6,
+          "clean_nl_pct": 96.4,
+          "zh_acc": 42.4
+        },
+        "elapsed_sec": 85.8
+      },
+      "mt": {
+        "name": "k24_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k24_r3_1.5e6/standard_hf",
+        "gsm8k": {
+          "n": 1319,
+          "correct": 541,
+          "acc": 41.02,
+          "tag_pct": 98.6,
+          "caps": 19,
+          "avg_tok": 79.2
+        },
+        "svamp": {
+          "n": 1000,
+          "correct": 637,
+          "acc": 63.7,
+          "tag_pct": 99.5,
+          "caps": 5,
+          "avg_tok": 44.4
+        },
+        "mgsm_zh": {
+          "n": 250,
+          "correct": 73,
+          "acc": 29.2,
+          "tag_pct": 95.2,
+          "caps": 12,
+          "avg_tok": 90.4
+        },
+        "math500": {
+          "n": 500,
+          "correct": 117,
+          "acc": 23.4,
+          "tag_pct": 83.2,
+          "caps": 84,
+          "avg_tok": 209.3
+        },
+        "elapsed_sec": 190.0,
+        "en_avg": 42.71,
+        "macro_avg": 39.33
+      },
+      "train_meta": {
+        "mode": "ghostloop",
+        "tail_layers": 24,
+        "max_extra_passes": 3,
+        "aux_params": 297984,
+        "elapsed_sec": 346.3,
+        "val_ce_final": 0.0174
+      },
+      "au": {
+        "name": "k24_r3_1.5e6",
+        "path": "/home/tyc/projects/GhostLoop/runs/v0.2-depth-qwen35-0.8b-s42/l3_toolcall/k24_r3_1.5e6/standard_hf",
+        "kl_math500": 0.02335810288786888,
+        "kl_arc_c": 0.009029479697346687,
+        "kl_mgsm_zh": 0.1071406826376915,
+        "kl_ring1_irrel": 17.24810218811035,
+        "kl_ring2_notool": 4.934388637542725,
+        "rel_early": 0.0013350039382628864,
+        "rel_embed": 0.0003879316726810297,
+        "rel_lm_head": 0.0003879316726810297,
+        "rel_mid": 0.0014379288752855942,
+        "rel_norm": 0.0,
+        "rel_tail": 0.001235607768258046,
+        "rel_total": 0.0008503849887381639,
+        "l2_total": 0.4895395298213623,
+        "per_layer_rel_drift": [
+          0.0013170316802882853,
+          0.001324765434339056,
+          0.0012658910970676342,
+          0.0013733001735426245,
+          0.0012219891755931797,
+          0.0012897073790815144,
+          0.0013555547732842775,
+          0.0016839515078811448,
+          0.0014108799852997403,
+          0.001448863913031325,
+          0.0014387593978375498,
+          0.0016947836792339664,
+          0.0013116817350125854,
+          0.001395477692878156,
+          0.0013648004313075233,
+          0.0015682268475913765,
+          0.0012462010874252773,
+          0.0011649073064347384,
+          0.0011202682516539939,
+          0.0015245691593513992,
+          0.0011523562814190072,
+          0.0011649511517269249,
+          0.0012520401965854665,
+          0.0014736172355591956
+        ]
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, StopStringCriteria
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from ghostloop.scaffolding import patch_granite_mamba2_einsum
+from ghostloop.scaffolding import _get_text_backbone, load_hf_model, patch_granite_mamba2_einsum
 
 ANS_TAG_RE = re.compile(r'<answer>\s*(.*?)\s*</answer>', re.S)
 NUM_RE = re.compile(r'[-+]?(?:\d+(?:\.\d+)?(?:/\d+(?:\.\d+)?)?%?)')
@@ -110,9 +110,17 @@ def eval_dual420(model, tok, rows: list[dict], batch_size: int = 140, max_new: i
         active = B
 
         with torch.autocast('cuda', dtype=torch.bfloat16):
-            out = model(input_ids=input_ids, attention_mask=attn_mask, use_cache=True, logits_to_keep=1)
-            past = out.past_key_values
-            nxt = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
+            is_q35 = getattr(model.config, 'model_type', '') == 'qwen3_5'
+            if is_q35:
+                base = _get_text_backbone(model)
+                pos = attn_mask.cumsum(-1).sub(1).masked_fill(attn_mask == 0, 0)
+                out = base(input_ids=input_ids, attention_mask=attn_mask, position_ids=pos, use_cache=True)
+                past = out.past_key_values
+                nxt = model.lm_head(out.last_hidden_state[:, -1:, :]).argmax(dim=-1)
+            else:
+                out = model(input_ids=input_ids, attention_mask=attn_mask, use_cache=True, logits_to_keep=1)
+                past = out.past_key_values
+                nxt = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
             for step in range(max_new):
                 recent = torch.cat((recent, nxt), dim=1)[:, -24:]
                 end_mark = stop(recent, None).tolist()
@@ -134,9 +142,15 @@ def eval_dual420(model, tok, rows: list[dict], batch_size: int = 140, max_new: i
                 if active == 0 or step + 1 == max_new:
                     break
                 attn_mask = torch.cat([attn_mask, torch.ones((B, 1), dtype=attn_mask.dtype, device='cuda')], dim=1)
-                out = model(input_ids=nxt, attention_mask=attn_mask, past_key_values=past, use_cache=True, logits_to_keep=1)
-                past = out.past_key_values
-                nxt = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
+                if is_q35:
+                    pos_nxt = attn_mask.sum(dim=-1, keepdim=True) - 1
+                    out = base(input_ids=nxt, attention_mask=attn_mask, position_ids=pos_nxt, past_key_values=past, use_cache=True)
+                    past = out.past_key_values
+                    nxt = model.lm_head(out.last_hidden_state[:, -1:, :]).argmax(dim=-1)
+                else:
+                    out = model(input_ids=nxt, attention_mask=attn_mask, past_key_values=past, use_cache=True, logits_to_keep=1)
+                    past = out.past_key_values
+                    nxt = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
         del past, out
 
         texts = tok.batch_decode(out_toks, skip_special_tokens=True, clean_up_tokenization_spaces=False)
@@ -186,8 +200,8 @@ def main() -> None:
         tok = AutoTokenizer.from_pretrained(mpath, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'), padding_side='left')
         if tok.pad_token_id is None:
             tok.pad_token = tok.eos_token
-        model = AutoModelForCausalLM.from_pretrained(
-            mpath, dtype=torch.bfloat16, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'), attn_implementation='sdpa',
+        model = load_hf_model(
+            mpath, dtype=torch.bfloat16, local_files_only=(os.environ.get('HF_HUB_OFFLINE', '0') == '1'),
         ).eval().requires_grad_(False).to('cuda')
         patch_granite_mamba2_einsum(model, chunk_size=64)
 

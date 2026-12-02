@@ -8,14 +8,41 @@
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
   <a href="./README.md"><img src="https://img.shields.io/badge/Docs-English-blue.svg" alt="English README"></a>
-  <a href="./docs/TECHNICAL_REPORT.md"><img src="https://img.shields.io/badge/Technical%20Report-%E5%AE%8C%E6%95%B4%E6%8A%80%E6%9C%AF%E6%8A%A5%E5%91%8A-orange.svg" alt="Technical Report"></a>
+  <a href="./docs/V02_EXPLORATION_REPORT.md"><img src="https://img.shields.io/badge/v0.2%20%E6%8A%A5%E5%91%8A-%E4%BA%8C%E7%BB%B4%E9%80%89%E5%9E%8B%E6%B3%95%E5%88%99-red.svg" alt="v0.2 Exploration Report"></a>
+  <a href="./docs/TECHNICAL_REPORT.md"><img src="https://img.shields.io/badge/v0.1%20%E6%8A%80%E6%9C%AF%E6%8A%A5%E5%91%8A-%E5%AE%8C%E6%95%B4%E5%AE%9E%E6%B5%8B-orange.svg" alt="v0.1 Technical Report"></a>
 </p>
 
-**GhostLoop（幽灵尾环）** 是一种极轻量（训练期全部辅助参数仅约 `0.01%`，约 `0.4–0.6 MB`，包含零初始化轮次入口向量、零初始化逐通道残差门控与从主干克隆的尾层 RMSNorm 权重）、无需额外路由器的**纯训练期脚手架**：在 SFT 阶段将高熵难词稀疏打回主干的**最后 8 层**循环精炼，训练结束后**直接卸载脚手架**。
+**GhostLoop（幽灵尾环）** 是一种极轻量（训练期全部辅助参数仅约 `0.0005%–0.01%`，包含零初始化轮次入口向量、零初始化逐通道残差门控与从主干克隆的尾层 RMSNorm 权重）、无需额外路由器的**纯训练期脚手架**：在 SFT 阶段将高熵难词稀疏打回主干的**最后 $K$ 层**循环精炼最多 $R$ 轮，训练结束后**直接卸载脚手架**。
 
 导出的模型是 **100% 原版标准 HuggingFace BF16 权重**：**导出后零额外参数、零结构改动、零额外推理延迟，原生直上 `vLLM` / `Transformers`**。
 
-**目录导航：** [三秒速览与方法对比](#三秒速览何时用付出什么与同类方法对比) · [核心实证结论](#核心实证结论4-大架构严格配对对照) · [诚实选型指南](#诚实选型指南什么时候该用--不该用-ghostloop) · [安装与硬件实测](#安装与硬件环境要求) · [快速上手](#快速上手) · [仓库目录结构](#仓库目录结构) · [引用与协议](#引用与协议)
+**目录导航：** [v0.2.0 核心突破与二维预设](#v020-核心突破架构--任务类型二维选型法则) · [三秒速览与方法对比](#三秒速览何时用付出什么与同类方法对比) · [核心实证结论](#核心实证结论4-大架构严格配对对照) · [诚实选型指南](#诚实选型指南什么时候该用--不该用-ghostloop) · [安装与硬件实测](#安装与硬件环境要求) · [快速上手](#快速上手) · [仓库目录结构](#仓库目录结构) · [引用与协议](#引用与协议)
+
+---
+
+## v0.2.0 核心突破：架构 × 任务类型二维选型法则
+
+基于横跨 `0% / 75% / 90%` 线性注意力谱系（`Qwen2.5-1.5B`、`Qwen3-1.7B`、原生 `Qwen3.5-0.8B` GDN、`IBM Granite-4.0-H-1B` Mamba-2）的 **145+ 组严格配对实验**及 v0.1 全部全注意力重点实验的 1:1 `K=1, R=1` 完整复测（详见 [v0.2 深度探索总报告](./docs/V02_EXPLORATION_REPORT.md)），GhostLoop v0.2 提炼出完整的**二维选型法则**并直接集成至 `--preset` 参数：
+
+| 架构 × 任务类型 | CLI 预设 | 解析 `(K, R)` | 核心实测成绩（100% 标准脱壳导出，`T=0`） | 额外训练开销 |
+| :--- | :---: | :---: | :--- | :---: |
+| **全注意力（0% 线性）**<br>外科手术 / 格式转换 / 工具调用 / 连续微调（L1 / L3 / L4） | `--preset surgical` | **`K=1, R=1`**<br>*（`GhostLoop-Micro`）* | 全面碾压 v0.1 `K=8, R=3`：L1 `2.5e-6` 中文误外溢 **`8.8%`** vs `26.4%`（**再降 3×**）；L3 `1.5e-6` 聊天误触发 **`0.00% (0/400)`**、`3e-6` 3 种子 **`32.0%` vs `51.0%`**（$p=0.0069$）、`5e-6` 中文 **`0.40%`**（较 Pure **降 157×**）；Qwen3 L3 **`12.25%`**；L4 `3e-6` **`57.85% > 起点`**、`5e-6` 3 种子 **`56.28%`**（$p=0.037$） | **`0.0005%`** 参（7,680 参），总耗时仅 **`+14.7%`** |
+| **全注意力（0% 线性）**<br>高冲击能力训练 / 多步算法推理（`Dual-420`, `CE₀ ≥ 0.8`） | `--preset reasoning` | **`K=8, R=3`**<br>*（`TailLoop-v1`）* | **彻底反转**：`K=8, R=3` 在 **`5/5`** Instruct 种子（OOD `+1.95 pp`, $p=0.0228$）、**`8/8`** 汇总种子（`+1.58 pp`, $p=0.0044$）及 `Qwen3-1.7B` 上完胜 `K=1, R=1`，因 `K=1, R=1` 冻结期仅吸走 `25.4%` 冲击且熵反升（`ΔH > 0`），而 `K=8, R=3` 吸走 `52.8%` | v0.2 提速 `1.43×`，单步仅为 Pure 的 **`1.29×`** |
+| **混合线性注意力 / SSM（75% GDN / 90% Mamba-2）**<br>多步算法推理峰值 | `--preset reasoning`<br>或 `--preset auto` | **`K ≈ 2×间隔, R=3`**<br>*（`Qwen3.5: 8,3`；`Granite: 16,3`）* | 精准同构的 **2 注意力层 + `R=3`** 倒 U 峰值：`Qwen3.5-0.8B` `341 →` **`349 (+8)`**；`Granite-4.0-H-1B` `321 →` **`335 (+14)`** | `@torch.compile` SSD 提速 `1.23×–1.45×` |
+| **混合线性注意力 / SSM**<br>OOD 泛化跃升 / 混合架构 L3 手术 | `--preset hybrid_full`<br>或 `--preset surgical` | **`K=N, R=3`**<br>*（全层循环）* | `Qwen3.5 K=24` OOD 数学 **`39.38% > Base 38.85%`**，L3 中文外溢从 `49.2% → 3.6%`；`Granite K=40` 最难档 `Extreme +6.67 pp` 且 OOD 反超 `Pure` | `T=1600, K=40` 全程零 OOM |
+| **低冲击同分布能力微调（`Step-0 CE₀ < 0.8`）** | `--mode pure` | 无脚手架 | `NuminaMath-CoT 10K` 再次证实：开局冲击 `< 0.8` 时直接用标准 `Pure` SFT 最优 | `1.00×` |
+
+- **Step-80 自动在线诊断（`[ghostloop:diag]`）**：`ghostloop-train` 在冻结预热结束时自动评估冲击吸收率与预测熵变化（并写入 `train_meta.json` 的 `step80_diagnosis`）——自动提示低冲击场景切回 `pure`，并在全注意力 `K=1, R=1` 吸收率 `< 30%` 或 `ΔH > 0` 时提示切换 `--preset reasoning`（`K=8, R=3`）。
+- **原生接入 `Qwen3.5`（GDN + 零中心 RMSNorm + 3D MRoPE）**（通过 Step-0 `0.000e+00` 校验），并新增连续微调脚手架生命周期控制（默认坚持 **`Reset`**；3 阶段以上长链路可选 `--init-aux-ckpt ... --init-aux-mode sync_norm` 修复可塑性崩塌）。
+- **训练引擎零损提速 `1.23×–1.64×`**：GPU 向量化熵筛选、零同步拆分双出口 CE、BF16 `lm_head` 缓存、`F.rms_norm`、Fused AdamW、自适应激活检查点与 `@torch.compile` Granite Mamba-2 SSD。
+
+<p align="center">
+  <img src="./docs/assets/v02_v01parity_k1r1_vs_k8r3.svg" alt="v0.1 全注意力实验 K=1,R=1 全量复测：任务类型分化律与 Step-80 冲击吸收诊断" width="960">
+</p>
+
+<p align="center">
+  <img src="./docs/assets/v02_depth_and_r_duality.svg" alt="GhostLoop v0.2 跨 0%/75%/90% 线性注意力谱系的深度与轮数对偶规律" width="960">
+</p>
 
 ---
 
@@ -24,18 +51,18 @@
 - **适合使用**：开局分布冲击大（`Step-0 val_ce ≥ 1.2`）的 SFT 任务——包括（1）混合 SSM 架构（`Granite-4.0-H`）多步推理，获得零额外推理成本的深度增益；（2）零回放连续多技能叠加（`A → B`）；（3）低学习率（`lr=1.5e-6`）工具调用 / 协议微调，需严格抑制日常对话误触发。
   - **30 秒实测 `Step-0 val_ce`**：用你的数据执行 `ghostloop-train ... --freeze-steps 1 --epochs 0.01`，日志第一行 `Step 0 val_ce_p1=` 即为开局冲击判据（同时保存在 `train_meta.json` 的 `val_history[0]`）。
 - **不建议使用**：低冲击同分布微调（`val_ce < 0.8`，普通 `Pure` SFT 更快且不落下风）；同结构触发框内零负样本的纯语义拒答（Ring 1 必须补负样本，纯权重锚定切不开）。
-- **代价（训练 vs 推理）**：**推理期永久 `0%` 额外开销**；**一次性训练耗时**约为普通 `Pure` SFT 的 **`1.30×–1.84×`**（单卡 A100-40GB 跑完 8 臂 L3 约 **`0.8–1.0` GPU·h**，跑完 10 臂 L4 约 **`1.3–1.6` GPU·h**）。1.5B 全参 FP32+AdamW 训练定位为 **A100-40GB 级显卡**（A100 实测 `B=16, T=576` 解冻后峰值 `28.91 GiB` 已分配 / `29.29 GiB` 预留，仅比 `Pure` SFT 多 `+0.07 GiB`；32 GB 卡为未经实测的理论下限，仅余约 2 GiB；16/24 GB 卡全参训练会 OOM，24 GB 卡请使用 `--mode lora` 或 `quickstart_api.py`）。
+- **代价（训练 vs 推理）**：**推理期永久 `0%` 额外开销**；经 v0.2 引擎加速后，**一次性训练耗时**在 `--preset surgical`（`K=1, R=1`）下仅比 `Pure` 多 **`+14.7%`**，在 `--preset reasoning`（`K=8, R=3`）下单步仅为 `Pure` 的 **`1.29×`**（较 v0.1 提速 `1.43×`）。1.5B 全参 FP32+AdamW 训练定位为 **A100-40GB 级显卡**（v0.2 实测 `B=16, T=576` 已分配 `24.5–25.7 GiB` / 预留 `26.5 GiB`；32 GB 卡为未经实测的理论下限；16/24 GB 卡全参训练会 OOM，24 GB 卡请使用 `--mode lora` 或 `quickstart_api.py`）。
 
 ```mermaid
 flowchart LR
-    subgraph Train["仅训练期启用（+0.01% 全部辅助参数 · 两阶段调度 · 训练耗时 1.30x-1.84x）"]
+    subgraph Train["仅训练期启用（0.0005%-0.01% 辅助参数 · 两阶段调度 · 训练耗时 1.15x-1.29x）"]
         direction LR
         P1["Pass 1：标准 N 层主干"] --> H["精确 FP32 Triton 在线熵核<br/>（零 [B,T,V] 显存膨胀）"]
-        H -- "高熵难词稀疏打回<br/>（最多 3 轮额外精炼）" --> TL["共享最后 8 层权重<br/>tanh(alpha) 残差门控"]
+        H -- "高熵难词稀疏打回<br/>（最多 R 轮额外精炼）" --> TL["共享最后 K 层权重<br/>tanh(alpha) 残差门控"]
         TL --> ME["对称双出口交叉熵<br/>（直出 Pass-1 + 尾环出口）"]
         P1 --> ME
     end
-    Train -- "训练结束直接卸载<br/>0.01% 脚手架" --> Export["100% 标准 HF 权重<br/>导出后零额外参数 · 零额外延迟 · 原生 vLLM"]
+    Train -- "训练结束直接卸载<br/>临时脚手架" --> Export["100% 标准 HF 权重<br/>导出后零额外参数 · 零额外延迟 · 原生 vLLM"]
 ```
 
 | 方法路线 | 推理期额外开销 | 推理架构改动 | 核心机制与外科手术 / 连续微调表现 |
@@ -48,10 +75,10 @@ flowchart LR
 1. **阶段一 · 80 步冻结主干减震期（`lr_backbone = 0`）**：前 80 步主干权重逐 bit 锁死不动，只用高学习率（`aux_lr = 2.5e-3`）唤醒 `~0.01%` 的全部辅助参数（零初始化入口向量、零初始化逐通道门控与克隆尾层 Norm），在主干参数尚未移动前先吃掉最凶猛的初期分布冲击（例如工具调用开局 `val_ce` 先从 `3.22` 砸到 `0.70`）。
 2. **阶段二 · 解冻对称双出口 SFT**：主干解冻，按 `1.0 : 0.35`（约 `74% : 26%`）联合优化尾环出口与标准直出 `Pass-1`（高熵筛选先按 Top-$k$ 退火、后切至绝对阈值 $\tau_H = 0.15$ nats），用共享尾层约束锚定权重漂移，同时保底单次直出导出质量。
 
-**v0.1.0 架构兼容分级**：
-- **端到端实测验证**：`Qwen2.5`（`1.5B-Base/Instruct`）、`Qwen3`（`1.7B`）以及混合 Mamba-2 `IBM Granite-4.0-H`（`1B`，自动注入精确 `einsum` SSD 补丁）。
-- **接口兼容（未做端到端基准验证）**：暴露 `model.model.{embed_tokens, layers, norm}`、`model.lm_head`、`input_layernorm`、`post_attention_layernorm`、`self_attn` 与 `mlp` 的解码器模型（如 `Llama`、`Mistral`）。注意：对于启用 `sliding_window` 的模型，GhostLoop 构造标准 causal mask 并会在运行时发出警告；若训练长度超过滑窗大小，请先核对 Step-0 等价性。
-- **v0.1.0 不支持**（初始化时尽早抛出 `NotImplementedError`）：`GPT-2` / `OPT` 风格结构，以及原生 `Qwen3.5` Gated DeltaNet（`linear_attn`；先导实验在独立原型分支完成，计划后续合入）。
+**v0.2.0 架构兼容分级**：
+- **端到端实测验证**：`Qwen2.5`（`1.5B-Base/Instruct`）、`Qwen3`（`1.7B`）、原生 `Qwen3.5`（`0.8B` 混合 Gated DeltaNet `linear_attn` + 零中心 RMSNorm + 3D MRoPE，已通过 Step-0 `0.000e+00` 校验）以及混合 Mamba-2 `IBM Granite-4.0-H`（`1B`，自动注入 `@torch.compile` 精确 `einsum` SSD 补丁）。
+- **接口兼容（未做端到端基准验证）**：暴露 `{embed_tokens, layers, norm}`、`lm_head`、`input_layernorm`、`post_attention_layernorm`、（`self_attn` / `mamba` / `linear_attn`）与（`mlp` / `shared_mlp`）的解码器模型（如 `Llama`、`Mistral`）。注意：对于启用 `sliding_window` 的模型，GhostLoop 构造标准 causal mask 并会在运行时发出警告；若训练长度超过滑窗大小，请先核对 Step-0 等价性。
+- **不支持**（初始化时尽早抛出 `NotImplementedError`）：`GPT-2` / `OPT` 风格结构。
 
 ---
 
@@ -131,9 +158,10 @@ flowchart LR
 
 | 使用场景 | 开局冲击（`Step-0 val_ce`） | 建议 | 实证依据 |
 | :--- | :---: | :--- | :--- |
-| **混合线性注意力 / SSM**（`Granite-4.0-H`；先导 `Qwen3.5`）多步推理 SFT | 高冲击（`≥ 1.2`） | **强烈推荐** | 比 Pure 高 `+8 / +6.7` 题、比 Adapter 再高 `+4 / +3.0` 题，`KL -47.9%` *（Granite 原生数学比 Pure 低 `1.41` 个百分点、比 Adapter 高 `1.14` 个百分点）* |
-| **零回放连续多技能叠加（`A → B`）**（全注意力模型） | 高冲击（`≥ 1.2`） | **强烈推荐** | 旧技能存活大幅优于 `Pure` 与 `LoRA`，两段链路在全部 8 臂中拿下原生数学（`51.42%`）与非数学（`73.46%`）双第一；*同起点 `5e-6` 下 `Adapter` 原始技能 A 精度略高，但原生数学比 GhostLoop 低 `4.06` 个百分点（较起点跌 `5.08` 个百分点）* |
-| **协议 / 工具调用 / 结构化 SFT**（需严格抑制常规对话误触发） | 高冲击（`≥ 1.2`） | **推荐**（`lr=1.5e-6`） | Ring-2 英文闲聊误触发比 `Pure (lr=1.5e-6)` 少 8 倍（`0.5% [2/400] vs 4.0%`）且目标更准 |
+| **混合线性注意力 / SSM**（`Granite-4.0-H`、原生 `Qwen3.5`）多步推理 SFT | 高冲击（`≥ 1.2`） | **`--preset reasoning`**（`K≈2×间隔, R=3`）或 **`--preset hybrid_full`** | `Qwen3.5 K=8,R=3`：`+8` 题（`349`），`K=24` OOD 反超 `Base`；`Granite K=16,R=3`：`+14` 题（`335`），`K=40` `Extreme +6.67pp` 且 OOD 反超 `Pure` |
+| **全注意力模型**（`Qwen2.5`、`Qwen3`）高冲击能力 / 多步算法推理 | 高冲击（`≥ 1.2`） | **`--preset reasoning`**（`K=8, R=3`） | 在 `Dual-420` 上 `5/5` Instruct（$p=0.023$）、`8/8` 汇总（$p=0.0044$）及 `Qwen3` 完胜 `K=1, R=1`，`KL(MATH-500)` 降 `17.5%`（$p=1.8\times 10^{-5}$） |
+| **零回放连续多技能叠加（`A → B`）**（全注意力模型） | 高冲击（`≥ 1.2`） | **`--preset surgical`**（`K=1, R=1`）+ 默认 `Reset` | `lr=3e-6` 达 `57.85% > 起点`；`lr=5e-6` 3 种子 `56.28%` 胜 `K=8 53.98%`（$p=0.037$），`KL_ZH -75.3%`；3 阶段以上可选 `--init-aux-mode sync_norm` |
+| **协议 / 工具调用 / 纯格式转换 SFT**（全注意力模型） | 高冲击（`≥ 1.2`） | **`--preset surgical`**（`K=1, R=1`） | L3 `1.5e-6` 英文误触发 **`0.00% (0/400)`**；L3 `3e-6` 3 种子 **`32.0%`** vs `Pure 58.6%`（$p=0.015$）；L1 `2.5e-6` 中文外溢 **`8.8%`** vs `K=8 26.4%` |
 | **低冲击同分布顺风 SFT**（如 `NuminaMath-CoT 10K`） | 低冲击（`~0.58`） | **直接用普通 `Pure` SFT** | 冲击微弱无需减震，`Pure` 在 OOD 与非数学上更划算 |
 | **同结构框内的纯语义拒答**（Ring 1，零负样本） | 任意 | **必须补少量负样本数据** | 纯权重锚定无法在零负样本下切出纯语义边界 |
 | **极易学透的纯语法格式重排 + 高学习率/加训**（`7e-6 / 1.5ep`） | 高冲击（`1.35`） | **控制步长**（`1.5e-6–3e-6`） | 硬拉步长/多训会击穿跨语言隔离并放大 Pass-1 导出差距 |
@@ -147,7 +175,7 @@ flowchart LR
   - **全参 `GhostLoop`（阶段二解冻后含 `optimizer.step()`，`B=16, T=576`）**：**`28.91 GiB` 已分配 / `29.29 GiB` 预留**（阶段一冻结预热期为 `14.95 / 15.12 GiB`；同配置 `Pure` SFT 为 `28.84 / 29.33 GiB`，GhostLoop 仅多 `+0.07 GiB`）。
   - **Toy 全参 `GhostLoop`（`B=4, T=256`，含解冻后 `optimizer.step()`）**：**`28.80 GiB` 已分配 / `29.40 GiB` 预留**（因 FP32 权重 + 梯度 + AdamW 动量固定占约 `23 GiB`，调小 batch 无法消除）。
   - **显卡定位**：1.5B 全参微调推荐 **A100-40GB 级 GPU**（32 GB 卡为未经端到端实测的理论下限，仅余约 2 GiB；请勿在 16/24 GB 卡上跑全参微调）。24 GB 卡（RTX 3090/4090）可运行 `--mode lora`（主干保持 BF16 冻结，实测 `17.80 GiB` 已分配 / `18.53 GiB` 预留）。
-- **训练耗时开销**：一次性训练耗时约为普通 `Pure` SFT 的 **`1.30×–1.84×`**（40L Granite `Dual-420` 仅 `1.30×`，28L Qwen2.5 为 `1.59×–1.84×`），**导出后推理期永久 `0%` 额外开销**。
+- **训练耗时开销（v0.2 优化后引擎）**：全注意力 `--preset surgical`（`K=1, R=1`）总耗时仅比 `Pure` 多 **`+14.7%`**（`156s` vs `136s`）；`K=8, R=3` 较 v0.1 提速 **`1.43×`**（单步仅为 `Pure` 的 **`1.29×`**，峰值显存由 `30.0 → 25.7 GiB`）；`Granite-4.0-H` 经 `@torch.compile` 提速 **`1.23×–1.45×`**，且**导出后推理期永久 `0%` 额外开销**。
 - **已实测验证的参考版本栈**（完整锁版本见 [`requirements/verified.txt`](./requirements/verified.txt)）：`Python 3.12.3`、`CUDA 12.8`、`PyTorch 2.11.0+cu128`、`Triton 3.6.0`、`transformers 5.12.1`（已为 `transformers>=4.56.0` 补全 `create_causal_mask` 的 `cache_position` 兼容适配）、`peft 0.20.0`、`datasets 4.8.4`、`huggingface_hub 1.33.0`、`vLLM 0.32.0`（独立评测虚拟环境验证）。
 
 > **仅支持从本仓库源码安装，切勿执行 `pip install ghostloop`**：PyPI 上的同名 `ghostloop` 为无关第三方项目。本仓库的分发包名为 `ghostloop-lm`（Python 导入名仍为 `import ghostloop`，CLI 仍为 `ghostloop-train`）。
@@ -201,23 +229,29 @@ ghostloop-train \
 
 **成功标志与产物**：终端输出 `[ghostloop:...] DONE in ... | Standard HF exported to runs/smoke_toy/standard_hf`，目录内生成 `train_meta.json` 与 `standard_hf/model.safetensors`，可直接用标准 `AutoModelForCausalLM.from_pretrained("runs/smoke_toy/standard_hf")` 重新加载。
 
-### 2. 在自己的数据集上微调受支持的 HuggingFace 模型（默认即 `TailLoop-v1`）
+### 2. 在自己的数据集上微调受支持的 HuggingFace 模型（使用 v0.2 `--preset` 预设）
 > **请替换为你自己的 JSONL 路径**：项目 `.gitignore` 排除了 `data/`，请准备你自己的 `train.jsonl` / `val.jsonl`（每行需包含非空字符串字段 `{"prompt": "...", "solution": "..."}`，格式错误会在读入时立刻报行号）；首次体验无需准备数据，直接跑第 1 节 toy 冒烟即可。
 
 ```bash
+# 全注意力外科手术 / 格式 / 工具调用 / 连续微调（自动选用 K=1, R=1，总耗时仅 +14.7%）：
 ghostloop-train \
   --model Qwen/Qwen2.5-1.5B-Instruct \
-  --train-file data/train.jsonl \
-  --val-file data/val.jsonl \
-  --out runs/my_ghostloop_run \
-  --mode ghostloop \
-  --backbone-lr 3e-6 \
-  --epochs 1.0 \
-  --batch-size 16 \
-  --max-len 576
+  --train-file data/train.jsonl --val-file data/val.jsonl \
+  --out runs/my_surgical_run --mode ghostloop --preset surgical \
+  --backbone-lr 1.5e-6 --epochs 1.0 --batch-size 16 --max-len 576
+
+# 多步算法推理 / 能力微调（全注意力 -> K=8,R=3；Qwen3.5 -> K=8,R=3；Granite -> K=16,R=3）：
+ghostloop-train \
+  --model Qwen/Qwen2.5-1.5B-Instruct \
+  --train-file data/train.jsonl --val-file data/val.jsonl \
+  --out runs/my_reasoning_run --mode ghostloop --preset reasoning \
+  --backbone-lr 3e-6 --epochs 1.0 --batch-size 16 --max-len 576
+
+# 拿不准任务类型？用 `--preset auto` 并在第 80 步看 `[ghostloop:diag]` 自动诊断提示！
+# 不传 `--preset` 时保持 v0.1 向后兼容默认（K=8, R=3）。
 ```
 
-训练完成后自动卸载 `~0.01%` 脚手架，将 **100% 标准 HuggingFace BF16 权重**导出到 `runs/my_ghostloop_run/standard_hf/`。切换 `--mode pure | adapter | lora | ghostloop` 即可做严格配对消融。
+训练完成后自动卸载临时脚手架，将 **100% 标准 HuggingFace BF16 权重**导出到 `.../standard_hf/`。两阶段连续微调推荐默认的每阶段 `Reset`；若需跨 3 阶段以上持久化脚手架，可加 `--init-aux-ckpt prev_stage/aux_scaffolding.pt --init-aux-mode sync_norm`。切换 `--mode pure | adapter | lora | ghostloop` 即可做严格配对消融。
 
 ### 3. Python API 最小示例（含 Step-0 恒等断言与反向梯度校验）
 脚本以严格断言核验 Step-0 `max |h_ghost - h_std| == 0.0` 及单步前向/反向传播后门控与主干均获得非零有限梯度（`batch_size=1`，24 GB 显卡友好；失败返回非零退出码）：
@@ -277,11 +311,13 @@ GhostLoop/
 ├── requirements/
 │   └── verified.txt                # 已实测 CUDA 12.8 训练依赖精确锁版本
 ├── results/
-│   ├── surgical_20261130/          # 实验 1–4 原始机器核验汇总 JSON（帕累托、L3、L4、Granite L3）
-│   └── published_runs/             # Qwen2.5（8 种子）、Qwen3-1.7B 与 Granite Dual-420 原始汇总 JSON
+│   ├── surgical_20261130/          # v0.1 实验 1–4 原始机器核验汇总 JSON（帕累托、L3、L4、Granite L3）
+│   ├── published_runs/             # v0.1 Qwen2.5（8 种子）、Qwen3-1.7B 与 Granite Dual-420 原始汇总 JSON
+│   └── v0.2_depth_reuse/           # v0.2 原始汇总 JSON（56 份：K×R 扫描、Qwen3.5 GDN、课题 B 与 v0.1 全量复测）
 ├── docs/
-│   ├── TECHNICAL_REPORT.md         # 完整技术报告（全部架构、10 臂帕累托、机制审计与淘汰消融记录）
-│   └── assets/                     # 实验矢量 SVG 图集（支柱一 SSM 与锚定、L3/L4 帕累托、10 臂与 Granite L3）
+│   ├── V02_EXPLORATION_REPORT.md   # v0.2 完整深度探索报告（二维选型法则、v0.1 复测、生命周期与系统加速）
+│   ├── TECHNICAL_REPORT.md         # v0.1 完整技术报告（全部架构、10 臂帕累托、机制审计与淘汰消融记录）
+│   └── assets/                     # 实验矢量 SVG 图集（v0.1 & v0.2 完整图谱）
 ├── .github/workflows/ci.yml        # 最小自动化 CI（bash -n、py_compile、ruff 与 CPU pytest）
 ├── README.md                       # 英文主文档
 ├── README_ZH.md                    # 中文文档
